@@ -91,7 +91,7 @@ def test_only_the_ticked_lessons_are_written_word_for_word(tmp_path):
         assert "Always mask personal data" in read(wt, team_mod.KNOWLEDGE_FILE) and "Write interfaces.md before" not in read(wt, team_mod.KNOWLEDGE_FILE)
         assert "Decision 1 \"Which lessons should be remembered?\" (multiple choice): A. Always mask personal data" in read(wt, team_mod.DECISIONS_FILE)
         assert "Lessons" in sh(wt, "log", "-1", "--format=%s")
-        assert any(e["kind"] == "lessons" and "Kept 2 lessons" in e["text"] for e in run.events)
+        assert any(e["kind"] == "lessons" and "已保留 2 筆經驗" in e["text"] for e in run.events)
 
     asyncio.run(go())
 
@@ -140,8 +140,8 @@ def test_a_lessons_file_that_cannot_be_read_is_left_alone(tmp_path):
         assert await run.gate("knowledge", "approve", "", answers={"1": {"choice": "", "text": "", "choices": ["A"]}})
         assert path.read_text(encoding="utf-8") == "{not JSON"  # never replaced by a list of one
         assert run.lane("knowledge")["gate"] == "approved"  # the run goes on
-        assert run.s["lessons_kept"]["added"] == 0 and "cannot be read" in run.s["lessons_kept"]["problem"]
-        assert "cannot be read" in read(Path(run.s["run_wt"]), team_mod.KNOWLEDGE_FILE)
+        assert run.s["lessons_kept"]["added"] == 0 and "無法讀取或寫入經驗檔案" in run.s["lessons_kept"]["problem"]
+        assert "無法讀取或寫入經驗檔案" in read(Path(run.s["run_wt"]), team_mod.KNOWLEDGE_FILE)
 
     asyncio.run(go())
 

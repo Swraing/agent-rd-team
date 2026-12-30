@@ -219,12 +219,12 @@ class Setup:
         """Write each member's template to ``~/.kiro/agents``; one that is there stays as it is."""
         binary = self._bin() if callable(self._bin) else str(self._bin)
         if not binary:
-            raise AppError("The `kirocrew` command was not found next to the gateway's Python or on PATH, so the templates "
-                           "cannot name it. Run `python3 scripts/setup_plan.py --kirocrew-bin /path/to/kirocrew` in a terminal.",
+            raise AppError("在閘道的 Python 目錄和 PATH 都找不到 `kirocrew` 指令，"
+                           "無法在範本中填入此指令。請在終端機執行 `python3 scripts/setup_plan.py --kirocrew-bin /path/to/kirocrew`。",
                            "kirocrew_not_found", 500)
         specs = member_specs(self.agents_dir, self.app_root)
         if not specs:
-            raise AppError("This copy of the app has no member templates (agents/)", "no_members", 500)
+            raise AppError("這份應用程式缺少成員範本（agents/）", "no_members", 500)
 
         def write() -> tuple[list[str], list[str]]:
             written, kept = [], []
@@ -243,7 +243,7 @@ class Setup:
         is there is read again, not added twice."""
         docs = self.docs()
         if not docs:
-            raise AppError("The example company's rule documents (knowledge/larkspur) are not in this copy of the app",
+            raise AppError("這份應用程式缺少範例公司的規範文件（knowledge/larkspur）",
                            "no_documents", 500)
 
         def copy() -> int:
@@ -265,14 +265,14 @@ class Setup:
                 again = next((s for s in await self.gw.knowledge_sources() if s.get("name") == KNOWLEDGE_SOURCE), {})
                 sid = str(again.get("id") or "")
             if not sid:
-                raise AppError("Kiro Crew added the knowledge source but did not name it", "knowledge_no_id", 502)
+                raise AppError("Kiro Crew 已新增知識來源，但未回傳識別碼", "knowledge_no_id", 502)
             row = next((s for s in await self.gw.knowledge_sources() if s.get("id") == sid), found)
             if str(row.get("sync_status") or "") == "pending_confirmation":
                 await self.gw.confirm_knowledge_source(sid)  # a folder source is held until it is confirmed; then it is read
             else:
                 await self.gw.sync_knowledge_source(sid)
         except GatewayError as exc:
-            raise AppError(f"Kiro Crew refused the knowledge source: {exc}", "knowledge_refused", 502) from exc
+            raise AppError(f"Kiro Crew 拒絕新增知識來源：{exc}", "knowledge_refused", 502) from exc
         return {"ok": True, "source": KNOWLEDGE_SOURCE, "source_id": sid, "added": added, "documents": len(docs), "copied": copied,
                 "folder": str(self.rules_dir)}
 
@@ -282,7 +282,7 @@ class Setup:
         try:
             data = json.loads(safefs.read_text(self.app_root, self.sample_file))
         except (OSError, ValueError):
-            raise AppError("This copy of the app has no sample delivery (samples/sample-run.json)", "no_sample", 500)
+            raise AppError("這份應用程式缺少交付範例（samples/sample-run.json）", "no_sample", 500)
         run, events = data.get("run"), data.get("events")
         rid = str((run or {}).get("id") or "") if isinstance(run, dict) else ""
         if rid and rid in self.svc.runs:

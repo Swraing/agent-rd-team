@@ -352,7 +352,7 @@ def test_the_json_a_run_reads_back_from_its_worktree_is_never_read_through_a_lin
         os.symlink(values, run_wt / "q.json")
         with pytest.raises(OSError):
             run._read_json("q.json")
-        assert team_mod.ownership_problem(run_wt / "q.json", [], base=run_wt).startswith("Cannot read it")
+        assert team_mod.ownership_problem(run_wt / "q.json", [], base=run_wt).startswith("無法讀取檔案")
 
     asyncio.run(go())
 

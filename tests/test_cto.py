@@ -41,19 +41,19 @@ def test_the_labels_are_the_team_defaults_until_the_planner_proposes_and_a_perso
                                                    "line": "E-commerce", "why": "The official store's sale page"}))
     run._read_delivery("product", rel)
     assert run.delivery() == {"name": "Appliance sale page", "kind": "New feature", "size": "Large", "line": "E-commerce", "why": "The official store's sale page"}
-    assert "Product manager proposed the delivery tag: New feature · Large · E-commerce (Appliance sale page)" in kinds(run, "plan")
+    assert "Product manager 提出的交付標籤：New feature · Large · E-commerce (Appliance sale page)" in kinds(run, "plan")
 
     run.lane("product")["gate"] = "pending"
     assert asyncio.run(run.gate("product", "approve", "Approved.", {"size": "Medium", "kind": "New app", "line": "Alien"}))
     assert run.s["delivery"] == {"name": "Appliance sale page", "kind": "New app", "size": "Medium", "line": "E-commerce", "why": "The official store's sale page"}
-    assert any(t.startswith("A person confirmed the delivery tag: New app · Medium · E-commerce") for t in kinds(run, "plan"))
+    assert any(t.startswith("負責人已確認交付標籤：New app · Medium · E-commerce") for t in kinds(run, "plan"))
 
 
 def test_no_proposal_or_a_wrong_one_keeps_the_defaults(tmp_path):
     run = promo_run(tmp_path)
     run.s["run_wt"] = str(tmp_path)
     run._read_delivery("product", "docs/aidlc/2-inception/delivery.json")
-    assert run.delivery()["kind"] == "New feature" and "proposed no delivery tag" in kinds(run, "plan")[-1]
+    assert run.delivery()["kind"] == "New feature" and "未提交交付標籤" in kinds(run, "plan")[-1]
     (tmp_path / "bad.json").write_text("[1, 2]")
     run._read_delivery("product", "bad.json")
     assert "delivery_proposed" not in run.s
@@ -213,10 +213,10 @@ def test_runs_not_signed_off_are_cards_that_open_the_run(tmp_path):
     assert set(cards) == {"r1020gate", "r1020plan", "r1020work", "r1020done"}
     gate = cards["r1020gate"]
     assert (gate["state"], gate["col"], gate["gate"], gate["role"], gate["hours"]) == ("wait", "Operation", "Release gate", "compliance", 0.5)
-    assert gate["focus"] == "The independent review has its verdict; the owner decides" and gate["live"] and gate["t"] == "Black Friday sale"
+    assert gate["focus"] == "獨立審查已有結論，等待負責人決定" and gate["live"] and gate["t"] == "Black Friday sale"
     assert gate["who"] == "Owner"
     assert (cards["r1020plan"]["col"], cards["r1020plan"]["gate"]) == ("Inception", "Requirements gate")
-    assert "delivery tag" in cards["r1020plan"]["focus"]
+    assert "交付標籤" in cards["r1020plan"]["focus"]
     assert (cards["r1020work"]["state"], cards["r1020work"]["col"], cards["r1020work"]["members"]) == ("agent", "Construction", 2)
     assert (cards["r1020done"]["gate"], cards["r1020done"]["col"], cards["r1020done"]["hours"]) == ("Sign-off", "Operation", 2.0)
 

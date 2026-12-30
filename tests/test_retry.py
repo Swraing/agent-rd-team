@@ -50,7 +50,7 @@ def test_retry_gives_failed_roles_another_round_and_the_run_carries_on(tmp_path)
         task = mgr.by_role("tester").task
         assert task.startswith(TAG + "tester ") and task.split("\n", 1)[0].endswith(" attempt=2]")
         assert "This is attempt 2: the last one did not finish (agent stopped" in task
-        assert "Testing, round 2: Start again" in [e["text"] for e in kinds(run, "spawned")]
+        assert "Testing，第 2 輪：重新開始" in [e["text"] for e in kinds(run, "spawned")]
         await drive(run, mgr, behave)
         assert run.s["status"] == "done" and run.s["tests"]["failed"] == 0
         assert all(run.lane(k)["status"] in ("merged", "done") for k in run.order)

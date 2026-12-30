@@ -176,7 +176,7 @@ def test_a_run_whose_template_starter_or_spec_pack_folder_is_a_link_outside_the_
 
     run = asyncio.run(go())
     if where == "inside the app":
-        assert run.s["status"] == "running" and run.s["title"] != "Untitled run"  # the demo template's README title is read too
+        assert run.s["status"] == "running" and run.s["title"] != "未命名流程"  # the demo template's README title is read too
         files = sh(Path(run.s["repo"]), "ls-files").split()
         assert {"index.html", "aidlc/official/a.md", "tests/enterprise/e.test.js"} <= set(files)
         return
@@ -271,9 +271,9 @@ def test_the_team_file_standards_roster_and_title_are_read_from_the_app_folder_w
     link(app / "team" / "roster-b.json", outside_file(tmp_path, "roster.json", people))
     assert routing.roster_of({"roster": "roster-b.json"}, app / "team") is None
     # the README title of the demo template, when the requirement gives none
-    assert team_mod.title_of("", app / "demo" / "target-template", app) != "Untitled run"
+    assert team_mod.title_of("", app / "demo" / "target-template", app) != "未命名流程"
     link(app / "demo" / "target-template", outside_folder(tmp_path, "tmpl"))
-    assert team_mod.title_of("", app / "demo" / "target-template", app) == "Untitled run"
+    assert team_mod.title_of("", app / "demo" / "target-template", app) == "未命名流程"
     assert not found(tmp_path, "work", "data")
 
 
@@ -282,7 +282,7 @@ def test_the_ownership_file_a_role_wrote_is_read_from_its_worktree_without_follo
     wt.mkdir()
     own = outside_file(tmp_path, "plan/ownership.json", json.dumps({"roles": {"backend": ["backend/**"]}}))
     link(wt / "plan", own.parent)  # a folder on the way is a link
-    assert team_mod.ownership_problem(wt / "plan" / "ownership.json", ["backend"], base=wt).startswith("Cannot read it")
+    assert team_mod.ownership_problem(wt / "plan" / "ownership.json", ["backend"], base=wt).startswith("無法讀取檔案")
 
 
 def test_a_deploy_reads_its_config_from_the_run_worktree_without_following_a_link(tmp_path):
@@ -292,8 +292,8 @@ def test_a_deploy_reads_its_config_from_the_run_worktree_without_following_a_lin
     ctx = SimpleNamespace(name="agent-rd-team", logger=logging.getLogger("kcteam-test"), data_dir=str(tmp_path / "data"))
     svc = service_mod.Service(ctx, manager=FakeManager(), work_root=tmp_path / "work")
     res = asyncio.run(svc._deploy("r1202dep", wt, {}))
-    assert not res["ok"] and "cannot be read" in res["error"] and "port" not in res["error"]
+    assert not res["ok"] and "無法讀取 deploy/local.json" in res["error"] and "port" not in res["error"]
     os.unlink(wt / "deploy" / "local.json")
     (wt / "deploy" / "local.json").write_text(json.dumps({"port": 80, "health": "/"}), encoding="utf-8")
     res = asyncio.run(svc._deploy("r1202dep", wt, {}))  # the role's own file is read as before
-    assert not res["ok"] and "port in deploy/local.json" in res["error"]
+    assert not res["ok"] and "deploy/local.json 的 port" in res["error"]

@@ -243,7 +243,7 @@ def test_real_node_run_one_file_at_a_time_with_ids_owners_and_a_timeout(tmp_path
     assert ids == ["api-signup.test.js#AC-4", "api-signup.test.js#AC-4#2", "api-signup.test.js#AC-6", "web-render.test.js#web-render.test.js timed out"]
     six = wall["cases"][2]
     assert (six["status"], six["owner"], six["message"], six["file"]) == ("fail", "backend", "expected 409, got 201", "tests/api-signup.test.js")
-    assert wall["cases"][3]["owner"] == "frontend" and wall["cases"][3]["message"] == "Did not finish within 1 s"
+    assert wall["cases"][3]["owner"] == "frontend" and wall["cases"][3]["message"] == "未在 1 秒內完成"
     assert (wall["passed"], wall["failed"], wall["total"], wall["command"]) == (2, 2, 4, "node --test tests/")
 
 
@@ -262,5 +262,5 @@ def test_the_files_of_a_role_that_sits_the_run_out_are_not_run(tmp_path):
 def test_a_missing_node_is_not_a_test_failure_to_send_back(tmp_path):
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "api-x.test.js").write_text("")
-    with pytest.raises(checks.TestsUnavailable, match="Cannot run node"):
+    with pytest.raises(checks.TestsUnavailable, match="無法執行 node"):
         asyncio.run(checks.run_tests(Path(tmp_path), TEAM, node=str(tmp_path / "no-node")))

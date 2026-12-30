@@ -32,7 +32,7 @@ def _sdk() -> Any:
     try:
         from kiro_crew.apps import backend_sdk  # host module, present in the gateway from Kiro Crew 0.13.0
     except ImportError as exc:
-        raise SandboxUnavailable("Kiro Crew's sandbox SDK is not available (this app needs Kiro Crew 0.13.0 or newer)") from exc
+        raise SandboxUnavailable("無法使用 Kiro Crew 的沙箱 SDK。此應用程式需要 Kiro Crew 0.13.0 或更新版本") from exc
     return backend_sdk
 
 

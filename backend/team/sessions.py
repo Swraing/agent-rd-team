@@ -237,7 +237,7 @@ class SessionManager:
             if isinstance(d, dict) and str(d.get("id", "")).startswith(PREFIX):
                 info = SessionInfo.from_dict(d)
                 if not info.done and info.queued and not info.slot:  # it was being opened when the app stopped
-                    info.done, info.error = True, "The session was not ready when the app restarted"
+                    info.done, info.error = True, "應用程式重新啟動時，工作階段尚未就緒"
                 self._infos[info.id] = info
         self._folders = {k: v for k, v in (data.get("folders") or {}).items() if isinstance(v, dict)}
 
@@ -288,18 +288,18 @@ class SessionManager:
         self._infos[info.id] = info
         self._dirty = True
         if root is None or not root.slot:
-            info.done, info.error = True, "conversation_gone: no session found for this role"
+            info.done, info.error = True, "conversation_gone: 找不到這個角色的工作階段"
             return info
         busy = [i for i in self._infos.values() if i.slot == root.slot and not i.done and i is not info]
         if busy:
-            info.done, info.error = True, "conversation_busy: this session is still working on a turn"
+            info.done, info.error = True, "conversation_busy: 這個工作階段仍在處理本輪工作"
             return info
         info.slot, info.title, info.folder, info.cwd, info.model = root.slot, root.title, root.folder, root.cwd, root.model
         info.agent, info.agent_kind = root.agent, root.agent_kind
         try:
             await self._send(info)
         except Exception as exc:  # noqa: BLE001
-            info.done, info.error = True, f"Could not send: {exc}"[:300]
+            info.done, info.error = True, f"無法傳送訊息：{exc}"[:300]
             return info
         info.queued, info.queued_reason, info.started = False, None, self.now()
         return info
@@ -375,7 +375,7 @@ class SessionManager:
             row = await self._create(info, name, folder_id)
             key = str(row.get("key") or row.get("name") or "")
             if not key:
-                raise GatewayError(0, "Creating the session returned no key", "no_key")
+                raise GatewayError(0, "建立工作階段後未回傳識別碼", "no_key")
             info.slot = key
             await self.gw.set_project(key, info.cwd)
             await self.gw.trust(key)
@@ -384,7 +384,7 @@ class SessionManager:
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # noqa: BLE001
-            info.done, info.error = True, f"Could not open a Crew session: {exc}"[:300]
+            info.done, info.error = True, f"無法開啟 Crew 工作階段：{exc}"[:300]
             self.log.warning("agent-rd-team: opening a session for %s failed: %s", info.title, exc)
         self._dirty = True
 
@@ -406,7 +406,7 @@ class SessionManager:
                 raise
             info.agent_kind = kind
             return row
-        raise GatewayError(409, f"Cannot open a session for {info.agent}", "agent_choice_unavailable")  # pragma: no cover
+        raise GatewayError(409, f"無法為 {info.agent} 開啟工作階段", "agent_choice_unavailable")  # pragma: no cover
 
     def knowledge_hits(self, agent_id: str | None) -> list[dict[str, Any]]:
         """What the role's session asked the knowledge base (knowledge searches), oldest first."""
@@ -458,7 +458,7 @@ class SessionManager:
         if row is None:
             info.missing += 1
             if info.missing >= MISSING_POLLS:
-                info.done, info.error = True, "The session is gone from Crew (closed or deleted)"
+                info.done, info.error = True, "Crew 的工作階段已關閉或刪除"
                 self._dirty = True
             return
         info.missing = 0
@@ -524,9 +524,9 @@ class SessionManager:
             info.result = str(replies[-1].get("content") or "")
             info.streaming_text = "\n\n".join(str(m.get("content") or "") for m in replies)[-20000:]
         elif errors:
-            info.error = (str(errors[-1].get("content") or "") or "KiroCrew reported an error")[:300]
+            info.error = (str(errors[-1].get("content") or "") or "Kiro Crew 回報發生錯誤")[:300]
         else:
-            info.error = "The turn ended without a reply"
+            info.error = "本輪已結束，但未收到回覆"
         info.done = True
 
     # ---- cleaning up the demo sessions ----------------------------------------------------------------- #

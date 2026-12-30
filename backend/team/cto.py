@@ -32,7 +32,7 @@ SIZE_KEY = {"Small": "S", "Medium": "M", "Large": "L"}
 # the kanban's columns: a run waiting at a gate sits where that gate is; one at work sits in its role's AI-DLC phase
 COL_IDEATION, COL_INCEPTION, COL_CONSTRUCTION, COL_OPERATION = "Ideation", "Inception", "Construction", "Operation"
 GATE_COL = {"Scope": COL_IDEATION, "Requirements": COL_INCEPTION, "Build start": COL_INCEPTION, "Plan": COL_INCEPTION,
-            "Release": COL_OPERATION, "Security": COL_OPERATION}
+            "Release": COL_OPERATION, "Security": COL_OPERATION, "發佈": COL_OPERATION}
 PHASE_COL = {"ideation": COL_IDEATION, "inception": COL_INCEPTION, "construction": COL_CONSTRUCTION,
              "review": COL_CONSTRUCTION, "operation": COL_OPERATION}
 DECISIONS = {"approved": "Approved", "bounce": "Sent back"}
@@ -150,7 +150,7 @@ def live_card(run: TeamRun, now: float) -> dict[str, Any] | None:
             return None
         waited = (now - float(run.s.get("ended_at") or now)) / 3600
         return {**base, "state": "wait", "col": COL_OPERATION, "gate": "Sign-off", "role": "", "who": OWNER,
-                "hours": round(max(0.0, waited), 2), "focus": "Delivered and checks passed; waiting for the sign-off", "pr": (run.pr() or {}).get("number")}
+                "hours": round(max(0.0, waited), 2), "focus": "已交付且檢查通過，等待簽核", "pr": (run.pr() or {}).get("number")}
     pending = [k for k in run.order if run.lane(k).get("gate") == "pending"]
     if pending:
         key = pending[0]
@@ -158,11 +158,11 @@ def live_card(run: TeamRun, now: float) -> dict[str, Any] | None:
         label = str(role.get("gate_label") or run.title(key))
         since = max([float(e.get("at") or 0) for e in run.events if e.get("kind") == "gate" and e.get("role") == key] or [now])
         if role.get("plan") or role.get("delivery"):
-            focus = "Confirm the work split, the acceptance criteria and the delivery tag"
+            focus = "請確認分工、驗收條件和交付標籤"
         elif not role.get("writable"):
-            focus = "The independent review has its verdict; the owner decides"
+            focus = "獨立審查已有結論，等待負責人決定"
         else:
-            focus = f"{label} waits for the owner to confirm"
+            focus = f"「{label}」等待負責人確認"
         return {**base, "state": "wait", "col": GATE_COL.get(label, PHASE_COL.get(str(role.get("phase") or ""), COL_OPERATION)),
                 "gate": f"{label} gate", "role": key, "who": OWNER, "hours": round(max(0.0, now - since) / 3600, 2),
                 "focus": focus}
@@ -226,7 +226,7 @@ def flow(run: TeamRun, events: list[dict[str, Any]], now: float) -> dict[str, An
             marks.append({"at": rel(e["at"]), "kind": kind, "role": key, "label": f"{verb} {label}"})
         elif kind == "bounce" and src == "tests":
             marks.append({"at": rel(e["at"]), "kind": "check", "role": key, "label": f"Checks failed, sent back {title(key)}"})
-        elif kind == "bounce" and src in run.roles and not str(e.get("text") or "").startswith(("As the person said", "\u6309\u4eba\u7684\u610f\u89c1")) and float(e["at"]) - told > 2:
+        elif kind == "bounce" and src in run.roles and not str(e.get("text") or "").startswith(("As the person said", "\u6309\u4eba\u7684\u610f\u89c1", "依負責人指示")) and float(e["at"]) - told > 2:
             marks.append({"at": rel(e["at"]), "kind": "review", "role": key, "label": f"{title(src)} asked for changes, sent back {title(key)}"})
         elif kind == "deployed":
             marks.append({"at": rel(e["at"]), "kind": "deployed", "role": key, "label": "Deployed locally"})

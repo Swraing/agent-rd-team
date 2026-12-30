@@ -60,7 +60,7 @@ def free_port(prefer: int | None = None) -> int:
             except OSError:
                 continue
             return int(s.getsockname()[1])
-    raise OSError("no free port")
+    raise OSError("沒有可用的連接埠")
 
 
 LSOF = "/usr/sbin/lsof" if Path("/usr/sbin/lsof").exists() else shutil.which("lsof")
@@ -167,7 +167,7 @@ class Site:
             self.lines.clear()
             self.entry = entry_of(wt)
             if self.entry is None:
-                self.error = "Cannot find the service entry: start in package.json is not `node <file>`, and there is no backend/server.js"
+                self.error = "找不到服務入口。package.json 的 start 並非 `node <file>`，也沒有 backend/server.js"
                 return self.status(rid)
             self.port = free_port(port)
             env = {"PATH": os.pathsep.join([str(Path(self.node).parent), "/usr/bin", "/bin"]),
@@ -177,10 +177,10 @@ class Site:
                 proc, cleanup = await sandbox.spawn([self.node, self.entry], cwd=str(wt), env=env,
                                                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
             except sandbox.SandboxUnavailable as exc:
-                self.error = f"The site was not started: {exc}"[:300]
+                self.error = f"網站未啟動：{exc}"[:300]
                 return self.status(rid)
             except OSError as exc:
-                self.error = f"Cannot run node: {exc}"
+                self.error = f"無法執行 node：{exc}"
                 return self.status(rid)
             self.proc = proc
             self._keep({"pid": proc.pid, "port": self.port, "run": rid, "cwd": str(wt.resolve()), "at": self.started_at})
@@ -188,10 +188,10 @@ class Site:
                            asyncio.create_task(self._release(proc, cleanup))]
             if not await self._ready(proc):
                 last = next((ln for ln in reversed(self.lines) if ln.strip()), "")
-                self.error = ("The site did not start: " + (last or f"no answer on port {self.port} within {self.ready_s:g} s"))[:300]
+                self.error = ("網站啟動失敗：" + (last or f"連接埠 {self.port} 在 {self.ready_s:g} 秒內未回應"))[:300]
                 await self._stop(keep_error=True)
             elif wide := await asyncio.to_thread(wide_listeners, proc.pid):  # its own session: the pid is the group
-                self.error = f"The site listens beyond this machine ({', '.join(wide)}) and was stopped: the service must listen on HOST (127.0.0.1) only"[:300]
+                self.error = f"網站監聽本機以外的位址（{', '.join(wide)}），已停止。服務只能監聽 HOST（127.0.0.1）"[:300]
                 await self._stop(keep_error=True)
             return self.status(rid)
 
