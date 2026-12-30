@@ -121,16 +121,16 @@ def check_team(team: Any) -> dict[str, Any]:
     """team.json, validated (every dependency listed before its dependant, so no cycles) and filled in."""
     roles = team.get("roles") if isinstance(team, dict) else None
     if not isinstance(roles, list) or not roles:
-        raise ValueError("team.json has no roles")
+        raise ValueError("team.json 缺少 roles")
     if "source" in team:  # a team file is in the app's folder, which a role session can write: it never names what a run copies
-        raise ValueError("team.json: source is not read from a team file; set needs_source and give the project folder when the run starts")
+        raise ValueError("team.json 不可指定 source。請設定 needs_source，並在開始流程時提供專案目錄")
     keys = [r.get("key") for r in roles]
     if len(set(keys)) != len(keys) or not all(isinstance(k, str) and re.fullmatch(r"[a-z][a-z0-9-]{0,23}", k) for k in keys):
-        raise ValueError("A role key in team.json is invalid")
+        raise ValueError("team.json 有無效的角色鍵值")
     for r in roles:
         for dep in r.setdefault("depends_on", []):
             if dep not in keys or keys.index(dep) >= keys.index(r["key"]):
-                raise ValueError(f"team.json: {dep}, which {r['key']} depends on, must come before it")
+                raise ValueError(f"team.json 中，{dep} 必須排在相依的 {r['key']} 之前")
         r.setdefault("writable", [])
         r.setdefault("outputs", [])
         r.setdefault("title", r["key"])
@@ -138,27 +138,27 @@ def check_team(team: Any) -> dict[str, Any]:
         r.setdefault("phase", "")
         r.setdefault("stage", "")
         if r.get("gate") not in (None, "human"):
-            raise ValueError(f"team.json: gate of {r['key']} can only be human")
+            raise ValueError(f"team.json 中，{r['key']} 的 gate 只能使用 human")
         if r.get("gate_revise_risk") is not None and clean_risk(r["gate_revise_risk"]) is None:
-            raise ValueError(f"team.json: gate_revise_risk of {r['key']} must be {{what, amount}} (amount in yuan)")
+            raise ValueError(f"team.json 中，{r['key']} 的 gate_revise_risk 格式必須是 {{what, amount}}，amount 以元為單位")
         if r.get("questions") is not None and not (r.get("gate") == "human" and isinstance(r["questions"], str) and _app_rel(r["questions"])):
-            raise ValueError(f"team.json: questions of {r['key']} must be a relative path in the repository, and it needs a human gate")
+            raise ValueError(f"team.json 中，{r['key']} 的 questions 必須是儲存庫內的相對路徑，並設有人工關卡")
         if not isinstance(r.get("optional", False), bool):
-            raise ValueError(f"team.json: optional of {r['key']} must be true or false")
+            raise ValueError(f"team.json 中，{r['key']} 的 optional 必須是 true 或 false")
         if r.get("remember") is not None and not (r["remember"] is True and r.get("gate") == "human" and r.get("questions")):
-            raise ValueError(f"team.json: remember of {r['key']} can only be true, and it needs a human gate and questions")
+            raise ValueError(f"team.json 中，{r['key']} 的 remember 只能使用 true，並須設有人工關卡和 questions")
         if r.get("writable_from") and not r["writable"]:
             r["writable"] = [PENDING_GLOB]
         if r.get("member") is not None and not (isinstance(r["member"], str) and re.fullmatch(r"[A-Za-z0-9][\w.-]{0,63}", r["member"])):
-            raise ValueError(f"team.json: member of {r['key']} must be the name of a Crew member")
+            raise ValueError(f"team.json 中，{r['key']} 的 member 必須是 Crew 成員的名稱")
     own = team.get("ownership")
     if own is not None and (not isinstance(own, dict) or own.get("from") not in keys or not isinstance(own.get("file"), str)):
-        raise ValueError("team.json: ownership must give the assignment file (file) and who writes it (from)")
+        raise ValueError("team.json 的 ownership 必須指定分工檔案（file）和負責撰寫的角色（from）")
     if any(r.get("writable_from") for r in roles) and own is None:
-        raise ValueError("team.json: a role's directories come from the assignment (writable_from), but there is no ownership")
+        raise ValueError("team.json 已用 writable_from 指定由分工檔案提供角色目錄，但缺少 ownership")
     for name in [team.get("starter")] * ("starter" in team) + spec_packs(team) + [team.get("standards")] * ("standards" in team):
         if not _app_folder(name):
-            raise ValueError(f"team.json: starter, spec_pack and standards must be relative paths in the app: {name}")
+            raise ValueError(f"team.json 的 starter、spec_pack 和 standards 必須是應用程式內的相對路徑：{name}")
     delivery_mod.check(team)
     return team
 

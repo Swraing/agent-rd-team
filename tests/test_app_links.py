@@ -113,7 +113,7 @@ def test_a_team_file_that_names_a_source_is_refused_and_brings_nothing_into_a_ru
         start(app_svc.svc, "Sell gift cards", team_name="team-src.json")
     assert err.value.code == "bad_team" and "needs_source" in str(err.value)
     assert not app_svc.svc.runs and not found(tmp_path, "work", "data") and not app_svc.mgr.spawned
-    with pytest.raises(ValueError, match="source is not read from a team file"):
+    with pytest.raises(ValueError, match="team.json 不可指定 source"):
         team_mod.check_team({**team_mod.load_team(constants.TEAM_FILE), "source": "/anywhere"})
     assert all(t["source"] is None for t in routing.teams())  # the start form is offered none
 

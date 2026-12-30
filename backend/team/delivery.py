@@ -85,7 +85,7 @@ def pr_number(rid: str) -> int:
 def short_name(title: str) -> str:
     """A delivery's name from a requirement's first line: up to its first colon or comma, at most NAME_MAX characters."""
     head = re.split(r"[\uff1a:\uff0c,\u3002]", " ".join(str(title or "").split()), maxsplit=1)[0].strip()
-    return head[:NAME_MAX] or "Untitled delivery"
+    return head[:NAME_MAX] or "未命名交付"
 
 
 def clean(data: Any, base: dict[str, Any]) -> dict[str, Any]:
@@ -139,18 +139,18 @@ def check(team: dict[str, Any]) -> None:
     dd = team.get("delivery_defaults")
     if dd is not None:
         if not isinstance(dd, dict):
-            raise ValueError("team.json: delivery_defaults must be {kind, size, line}")
+            raise ValueError("team.json 的 delivery_defaults 格式必須是 {kind, size, line}")
         for key, allowed in FIELDS.items():
             if key in dd and canon(key, dd[key]) not in allowed:
-                raise ValueError(f"team.json: delivery_defaults.{key} must be one of {', '.join(allowed)}")
+                raise ValueError(f"team.json 的 delivery_defaults.{key} 必須是以下其中一項：{', '.join(allowed)}")
     for r in team.get("roles") or []:
         rel = r.get("delivery")
         if rel is None:
             continue
         if not isinstance(rel, str) or not rel.endswith(".json") or rel.startswith(("/", "~")) or ".." in rel.split("/"):
-            raise ValueError(f"team.json: delivery of {r.get('key')} must be a relative path (.json) inside the run branch")
+            raise ValueError(f"team.json 中，{r.get('key')} 的 delivery 必須是執行分支內的相對路徑（.json）")
         if r.get("gate") != "human":
-            raise ValueError(f"team.json: {r.get('key')} proposes a delivery tag, so it needs a human gate (gate: human)")
+            raise ValueError(f"team.json 中，{r.get('key')} 會提出交付標籤，需設人工關卡（gate: human）")
 
 
 def label(d: dict[str, Any]) -> str:
