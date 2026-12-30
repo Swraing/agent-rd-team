@@ -2,15 +2,15 @@
 inclusion: always
 ---
 
-# Larkspur Outfitters internal web pages: layout
+# Larkspur Outfitters 內部網頁:目錄結構
 
-| Path | What it is |
+| 路徑 | 說明 |
 |---|---|
-| `server/routes/` | The API |
-| `server/data/` | Data (from the knowledge base, copied as it is) |
-| `web/pages/` | Pages: one `<page name>.js` each, registered in `index.js` |
-| `web/styles/` | Styles: `tokens.css` brand variables, `base.css` site-wide components, and one `<page name>.css` per page |
-| `web/motion/` | Brand motion |
-| `deploy/` | Deployment configuration |
-| `tests/` | Tests; `tests/enterprise/` holds the checks the company issues |
-| `docs/aidlc/` | What each stage produces |
+| `server/routes/` | API |
+| `server/data/` | 資料(來自知識庫,原樣複製) |
+| `web/pages/` | 頁面:每頁一個 `<page name>.js`,並在 `index.js` 中註冊 |
+| `web/styles/` | 樣式:`tokens.css` 為品牌變數,`base.css` 為全站元件,每頁一個 `<page name>.css` |
+| `web/motion/` | 品牌動態效果 |
+| `deploy/` | 部署設定 |
+| `tests/` | 測試;`tests/enterprise/` 存放公司發布的檢查項目 |
+| `docs/aidlc/` | 各階段的產出 |

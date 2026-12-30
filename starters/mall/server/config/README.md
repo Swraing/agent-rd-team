@@ -1,4 +1,4 @@
-# Campaign configuration
+# 活動設定
 
-- `campaign.json`: this sale's configuration, copied as it is from the path the knowledge base document "Black Friday to Cyber Monday campaign plan" gives (`mall-campaign.json`). When the plan has to change (for example a discount a person decided at a gate), change this file.
-- `clock.json`: the server time of the demo environment (see `../lib/clock.js`).
+- `campaign.json`:本次促銷的設定,從知識庫文件「Black Friday to Cyber Monday campaign plan」給出的路徑(`mall-campaign.json`)原樣複製而來。當規劃需要調整時(例如某人在關卡中決定的折扣),請修改此檔案。
+- `clock.json`:展示環境的伺服器時間(見 `../lib/clock.js`)。

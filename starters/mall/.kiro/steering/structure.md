@@ -2,18 +2,18 @@
 inclusion: always
 ---
 
-# Larkspur Outfitters Official Store: layout
+# Larkspur Outfitters 官方商城:目錄結構
 
-| Path | What it is |
+| 路徑 | 說明 |
 |---|---|
-| `server/lib/pricing.js` | The price engine: final price, reference price, pre-launch check, cart quote |
-| `server/routes/` | The API |
-| `server/data/` | Data (from the knowledge base) |
-| `server/config/campaign.json` | The campaign configuration (Operations' plan) |
-| `web/pages/campaign.js` | The Black Friday campaign page |
-| `web/pages/admin.js` | The operations back office |
-| `web/motion/` | Brand motion |
-| `web/styles/` | Styles: `tokens.css` brand variables, `base.css` site-wide components, and one css file per page |
-| `tools/check-campaign.js` | The pre-launch check on the command line (`npm run check-campaign`) |
-| `tests/` | Tests; `tests/enterprise/` holds the checks the company issues |
-| `docs/aidlc/` | What each stage produces |
+| `server/lib/pricing.js` | 價格引擎:最終價、參考價、上線前檢查、購物車報價 |
+| `server/routes/` | API |
+| `server/data/` | 資料(來自知識庫) |
+| `server/config/campaign.json` | 活動設定(營運部門的規劃) |
+| `web/pages/campaign.js` | 黑色星期五活動頁 |
+| `web/pages/admin.js` | 營運後台 |
+| `web/motion/` | 品牌動態效果 |
+| `web/styles/` | 樣式:`tokens.css` 為品牌變數,`base.css` 為全站元件,每個頁面各有一個 css 檔 |
+| `tools/check-campaign.js` | 命令列版的上線前檢查(`npm run check-campaign`) |
+| `tests/` | 測試;`tests/enterprise/` 存放公司發布的檢查項目 |
+| `docs/aidlc/` | 各階段的產出 |

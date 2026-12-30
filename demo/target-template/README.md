@@ -1,19 +1,19 @@
-# Event Sign-up Site
+# 活動報名網站
 
-## Requirement
+## 需求
 
-Build a small website where organisers publish events and attendees sign up.
+建立一個小型網站,讓主辦方發布活動、參加者報名。
 
-1. The home page lists all events: name, time, place and the places left.
-2. Open an event to see its details, and sign up with a name and an email address.
-3. Sign-up is validated: the name cannot be empty; the email address must be well formed; a full event cannot be signed up for; the same email address cannot sign up for the same event twice. When a sign-up fails, tell the person why.
-4. An organiser can see the list of people who signed up for an event.
-5. The pages also work on a phone.
+1. 首頁列出所有活動:名稱、時間、地點與剩餘名額。
+2. 開啟活動可查看詳細資訊,並以姓名與電子郵件地址報名。
+3. 報名需經驗證:姓名不可為空;電子郵件地址格式必須正確;額滿的活動不可報名;同一個電子郵件地址不可重複報名同一場活動。報名失敗時,要告知原因。
+4. 主辦方可以查看某場活動的報名者名單。
+5. 頁面在手機上也能正常使用。
 
-## Constraints
+## 限制
 
-- The backend and the frontend are separate: the backend is in `backend/`, the frontend is in `frontend/`, and the frontend gets its data only over the HTTP API.
-- No dependencies: use only the modules that come with Node 22 and install no npm packages.
-- Data is kept in memory first; it may be lost when the server restarts.
-- `npm start` starts the server, which serves both the API and the frontend pages: the port is the environment variable `PORT` (default 3000), and it listens only on the address in the environment variable `HOST` (default `127.0.0.1`).
-- `npm test` runs every `*.test.js` under `tests/` with `node --test`; each test name starts with the number of an acceptance criterion, for example `AC-3: a full event cannot be signed up for`.
+- 後端與前端分離:後端在 `backend/`,前端在 `frontend/`,前端只能透過 HTTP API 取得資料。
+- 不使用任何相依套件:只使用 Node 22 內建的模組,不安裝任何 npm 套件。
+- 資料先存放在記憶體中;伺服器重啟後資料可能遺失。
+- `npm start` 啟動伺服器,同時提供 API 與前端頁面:連接埠為環境變數 `PORT`(預設 3000),且僅監聽環境變數 `HOST` 指定的位址(預設 `127.0.0.1`)。
+- `npm test` 以 `node --test` 執行 `tests/` 底下所有 `*.test.js`;每個測試名稱都以驗收標準的編號開頭,例如 `AC-3: a full event cannot be signed up for`。

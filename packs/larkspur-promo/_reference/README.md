@@ -1,3 +1,3 @@
-# Reference implementation (for the checks' own tests; not copied into a run repository)
+# 參考實作(供檢查項目自身的測試使用;不會複製到執行用的儲存庫)
 
-Laid over `starters/mall` it is a minimal implementation that passes every company check: `tests/test_promo.py` uses it to confirm the checks are written correctly.
+將它覆蓋到 `starters/mall` 上,即為一份能通過公司所有檢查的最小實作:`tests/test_promo.py` 用它來確認檢查項目寫得正確。

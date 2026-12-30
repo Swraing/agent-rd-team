@@ -2,10 +2,10 @@
 inclusion: always
 ---
 
-# Larkspur Outfitters Official Store: product
+# Larkspur Outfitters 官方商城:產品
 
-Larkspur Outfitters is a fictional outdoor-gear retailer, and the official store sells its own tents, sleeping bags, packs, footwear, camp kitchen, apparel and electronics. This project is the Black Friday to Cyber Monday sale: the campaign page shoppers see, and the back office where Operations configures the sale, reads the pre-launch check and launches it.
+Larkspur Outfitters 是一家虛構的戶外裝備零售商,官方商城販售自家的帳篷、睡袋、背包、鞋靴、露營廚具、服飾與電子產品。本專案是黑色星期五到網路星期一的促銷活動:包含消費者看到的活動頁,以及營運部門用來設定促銷、查看上線前檢查並啟動活動的後台。
 
-- The company's standards (pricing compliance, margin, price adjustment, frontend, brand) and data are in the Kiro Crew knowledge source "Larkspur Outfitters". Look them up before you start (`local_knowledge_search`) and read the data files at the paths the knowledge base gives.
-- Once live, a price is a promise to every shopper: the reference price, final price, spend-and-save and price adjustment must follow the standards, and a sale that gets them wrong or breaks a rule cannot launch.
-- The campaign page should look like a big sale: a dark stage, purple and peach light, the final price in large type, a countdown. The back office should show at a glance whether the sale can launch and why.
+- 公司的標準(定價合規、毛利、價格保障、前端、品牌)與資料,都在 Kiro Crew 知識來源「Larkspur Outfitters」中。開始之前先查詢(`local_knowledge_search`),並依知識庫給的路徑讀取資料檔。
+- 上線後,價格就是對每位消費者的承諾:參考價、最終價、滿額折抵與價格保障都必須符合標準,算錯或違反規則的促銷不得上線。
+- 活動頁要有大型促銷的氣勢:深色舞台、紫色與蜜桃色的光、放大的最終價格、倒數計時。後台要讓人一眼看出促銷能不能上線,以及原因。
