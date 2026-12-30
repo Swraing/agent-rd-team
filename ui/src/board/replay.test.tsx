@@ -110,7 +110,7 @@ describe('Replay: a finished run played again from its record', () => {
       [`GET ${API}/runs/${run.id}/events`]: () => ({ run: run.id, events }),
     })
     render(<TeamPage pollMs={60_000} entry={{ run: run.id, replay: 30 }} onCto={() => {}} />)
-    const bar = await screen.findByRole('group', { name: 'Replay' }, { timeout: 5000 })  // the first render of a file is slow on a small machine
+    const bar = await screen.findByRole('group', { name: '重播' }, { timeout: 5000 })  // the first render of a file is slow on a small machine
     expect(apiCalls.some((c) => c.path === `${API}/board?run=${run.id}`)).toBe(true)
     await waitFor(() => expect(within(bar).getByRole('radio', { name: '30×' }).getAttribute('aria-checked')).toBe('true'))
   })
@@ -126,17 +126,17 @@ describe('Replay: a finished run played again from its record', () => {
     })
     const onItem = vi.fn()
     const { unmount } = render(<TeamPage pollMs={60_000} entry={{ run: run.id, role: 'security', at: 120 }} onItem={onItem} />)
-    const bar = await screen.findByRole('group', { name: 'Replay' })
-    await waitFor(() => expect(within(bar).getByRole('button', { name: 'Play' })).toBeInTheDocument())  // paused
+    const bar = await screen.findByRole('group', { name: '重播' })
+    await waitFor(() => expect(within(bar).getByRole('button', { name: '播放' })).toBeInTheDocument())  // paused
     expect(bar).toHaveTextContent('2:00 /')
     expect(screen.getByText('Security review', { selector: '.kt-focuschip, .kt-focuschip *' })).toBeInTheDocument()
     unmount()
     render(<TeamPage pollMs={60_000} entry={{ run: run.id, phase: 'construction' }} onItem={onItem} />)
-    const bar2 = await screen.findByRole('group', { name: 'Replay' })
+    const bar2 = await screen.findByRole('group', { name: '重播' })
     await waitFor(() => expect(bar2).toHaveTextContent('1:33 /'))  // the first construction role was set to work 92.9 s in
     const chip = screen.getByTestId('kt-phasebar')
-    expect(chip).toHaveTextContent('3 Construction')
-    fireEvent.click(within(chip).getByRole('button', { name: 'Value stream of this delivery ↗' }))
+    expect(chip).toHaveTextContent('3 建置')
+    fireEvent.click(within(chip).getByRole('button', { name: '這次交付的價值流 ↗' }))
     expect(onItem).toHaveBeenCalledWith({ run: run.id, at: 93 })  // back to its value stream at the moment the board is at
   })
 
@@ -149,17 +149,17 @@ describe('Replay: a finished run played again from its record', () => {
     const onBack = vi.fn(), onCto = vi.fn(), onItem = vi.fn()
     const { unmount } = render(<TeamPage pollMs={60_000} entry={{ run: run.id, phase: 'construction', from: 'cto', pick: 'latest' }} onBack={onBack} onCto={onCto} onItem={onItem} />)
     const where = await screen.findByTestId('kt-where')
-    await waitFor(() => expect(where).toHaveTextContent('Team board · Construction phase · Replay 1:32 (paused)'))
-    expect(where).toHaveTextContent('No run is in the "Construction" column right now; this opens the latest measured delivery.')
-    fireEvent.click(within(where).getByRole('button', { name: '← Back to the CTO view' }))
+    await waitFor(() => expect(where).toHaveTextContent('團隊看板 · 建置 階段 · 重播 1:32（已暫停）'))
+    expect(where).toHaveTextContent('目前「建置」欄沒有執行項目，已開啟最近一次實測交付。')
+    fireEvent.click(within(where).getByRole('button', { name: '← 返回 CTO 檢視' }))
     expect(onBack).toHaveBeenCalled()
-    fireEvent.click(within(where).getByRole('button', { name: 'CTO view' }))
+    fireEvent.click(within(where).getByRole('button', { name: 'CTO 檢視' }))
     expect(onCto).toHaveBeenCalledWith({ hl: run.id })
     unmount()
     render(<TeamPage pollMs={60_000} entry={{ run: run.id, role: 'security', at: 120, from: 'item' }} onItem={onItem} />)
     const bar = await screen.findByTestId('kt-focusbar')
-    await waitFor(() => expect(screen.getByTestId('kt-where')).toHaveTextContent('Security gate'))
-    fireEvent.click(within(bar).getByRole('button', { name: 'Value stream of this delivery ↗' }))
+    await waitFor(() => expect(screen.getByTestId('kt-where')).toHaveTextContent('Security 審核關卡'))
+    fireEvent.click(within(bar).getByRole('button', { name: '這次交付的價值流 ↗' }))
     expect(onItem).toHaveBeenCalledWith({ run: run.id, at: 120 })
   })
 
@@ -171,7 +171,7 @@ describe('Replay: a finished run played again from its record', () => {
     expect(await screen.findByText(board.run!.roles[1].title, { selector: '.kt-focuschip, .kt-focuschip *' })).toBeInTheDocument()
     unmount()
     render(<TeamPage pollMs={60_000} entry={{ new: 'promo' }} />)
-    expect(await screen.findByRole('form', { name: 'Give a requirement to the agent team' })).toBeInTheDocument()
+    expect(await screen.findByRole('form', { name: '將需求交給代理團隊' })).toBeInTheDocument()
   })
 
   test('the board replays a finished run: no write actions while it plays, back to the record on exit', async () => {
@@ -185,25 +185,25 @@ describe('Replay: a finished run played again from its record', () => {
       [`GET ${API}/runs/${run.id}/events`]: () => ({ run: run.id, events }),
     })
     render(<TeamPage pollMs={60_000} />)
-    await user.click(await screen.findByRole('button', { name: '▶ Replay' }))
-    const bar = await screen.findByRole('group', { name: 'Replay' })
+    await user.click(await screen.findByRole('button', { name: '▶ 重播' }))
+    const bar = await screen.findByRole('group', { name: '重播' })
     expect(apiCalls.some((c) => c.method === 'GET' && c.path.endsWith(`/runs/${run.id}/events`))).toBe(true)
     expect(within(bar).getByRole('radio', { name: '10×' }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.queryByRole('button', { name: 'New requirement' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Remove this run from the list' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '新需求' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '從清單移除此輪執行' })).toBeNull()
 
-    await user.click(within(bar).getByRole('button', { name: 'Pause' }))
+    await user.click(within(bar).getByRole('button', { name: '暫停' }))
     const sp = replaySpan(run, events)
-    fireEvent.change(within(bar).getByRole('slider', { name: 'Replay progress' }), { target: { value: String(Math.round(sp.start + 262)) } })
+    fireEvent.change(within(bar).getByRole('slider', { name: '重播進度' }), { target: { value: String(Math.round(sp.start + 262)) } })
     expect(await within(bar).findByText(/^4:22 \/ 7:38$/)).toBeTruthy()
     const gate = await screen.findByTestId('kt-gate')
-    expect(within(gate).getByText('✓ Approve Security')).toBeTruthy()
+    expect(within(gate).getByText('✓ 核准 Security')).toBeTruthy()
     expect(within(gate).queryByRole('button')).toBeNull() // a replay's gate is a picture, not a decision
     expect(screen.queryByTestId('kt-sign')).toBeNull()
 
-    await user.click(within(bar).getByRole('button', { name: 'Exit replay' }))
-    expect(screen.queryByRole('group', { name: 'Replay' })).toBeNull()
-    expect(await screen.findByRole('button', { name: 'New requirement' })).toBeTruthy()
+    await user.click(within(bar).getByRole('button', { name: '退出重播' }))
+    expect(screen.queryByRole('group', { name: '重播' })).toBeNull()
+    expect(await screen.findByRole('button', { name: '新需求' })).toBeTruthy()
     expect(screen.queryByTestId('kt-gate')).toBeNull()
   })
 })

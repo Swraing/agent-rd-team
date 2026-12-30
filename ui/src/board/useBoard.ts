@@ -42,10 +42,10 @@ export function errorText(e: unknown): string {
   } catch {
     /* not JSON */
   }
-  if (status === '401') return 'Sign in to the KiroCrew dashboard first (401)'
-  if (status === '403') return 'No permission: only requests from the dashboard owner are accepted (403)'
-  if (status === '404') return 'The backend does not have this endpoint yet (404)'
-  return `Request failed (${status})${body.trim() ? `: ${body.trim().slice(0, 200)}` : ''}`
+  if (status === '401') return '請先登入 Kiro Crew 控制台（401）'
+  if (status === '403') return '權限不足：只接受控制台擁有者的請求（403）'
+  if (status === '404') return '後端尚未提供此端點（404）'
+  return `請求失敗（${status})${body.trim() ? `: ${body.trim().slice(0, 200)}` : ''}`
 }
 
 export function errorStatus(e: unknown): number {

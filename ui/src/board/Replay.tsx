@@ -78,7 +78,7 @@ export function useReplay(api: AppApi, run: RunDetail | null, onDiff: (d: BoardD
         prev.current = null
         setSt({ ...OFF, id, events, t: sp.start, speed: pickSpeed(sp.end - sp.start), playing: true })
       })
-      .catch((e) => setSt({ ...OFF, error: `Replay did not open: ${errorText(e)}` }))
+      .catch((e) => setSt({ ...OFF, error: `無法開啟重播： ${errorText(e)}` }))
   }, [api, run])
   const exit = useCallback(() => {
     prev.current = null
@@ -130,21 +130,21 @@ export function useReplay(api: AppApi, run: RunDetail | null, onDiff: (d: BoardD
 
 /** The replay's controls, under the top bar: what is playing, how far, how fast. */
 export function ReplayBar({ rp, projection }: { rp: ReplayHandle; projection: boolean }) {
-  if (rp.loading) return <div className="kt-replay" role="status">Reading the record of this run…</div>
+  if (rp.loading) return <div className="kt-replay" role="status">正在讀取這次執行的記錄…</div>
   if (rp.error) return <div className="kt-banner is-error" role="alert">{rp.error}</div>
   if (!rp.run || !rp.span) return null
   const { start, end } = rp.span
   const ended = rp.t >= end
   return (
-    <div className="kt-replay" role="group" aria-label="Replay">
-      <span className="kt-pill tone-info">Replay</span>
-      <button type="button" className="kt-btn kt-btn-icon" onClick={rp.toggle} aria-label={rp.playing ? 'Pause' : ended ? 'Play again from the start' : 'Play'} title={rp.playing ? 'Pause' : ended ? 'Play again from the start' : 'Play'}>
+    <div className="kt-replay" role="group" aria-label="重播">
+      <span className="kt-pill tone-info">重播</span>
+      <button type="button" className="kt-btn kt-btn-icon" onClick={rp.toggle} aria-label={rp.playing ? '暫停' : ended ? '從頭播放' : '播放'} title={rp.playing ? '暫停' : ended ? '從頭播放' : '播放'}>
         {rp.playing ? '⏸' : ended ? '↺' : '▶'}
       </button>
       <input
         type="range"
         className="kt-replay-scrub"
-        aria-label="Replay progress"
+        aria-label="重播進度"
         min={start}
         max={end}
         step={1}
@@ -155,7 +155,7 @@ export function ReplayBar({ rp, projection }: { rp: ReplayHandle; projection: bo
         {fmtClock(Math.round(rp.t - start))} / {fmtClock(Math.round(end - start))}
       </span>
       {!projection && (
-        <span className="kt-replay-speeds" role="radiogroup" aria-label="Speed">
+        <span className="kt-replay-speeds" role="radiogroup" aria-label="速度">
           {SPEEDS.map((s) => (
             <button key={s} type="button" role="radio" aria-checked={rp.speed === s} className={`kt-btn${rp.speed === s ? ' is-on' : ''}`} onClick={() => rp.setSpeed(s)}>
               {s}×
@@ -163,9 +163,9 @@ export function ReplayBar({ rp, projection }: { rp: ReplayHandle; projection: bo
           ))}
         </span>
       )}
-      <span className="kt-dim kt-replay-note">{ended ? 'Finished: below is how the run ended' : 'Replays the record of this run; no agent is called'}</span>
+      <span className="kt-dim kt-replay-note">{ended ? '播放完畢。下方是執行結束時的狀態。' : '重播執行記錄，不會呼叫代理。'}</span>
       <button type="button" className="kt-btn" onClick={rp.exit}>
-        Exit replay
+        退出重播
       </button>
     </div>
   )

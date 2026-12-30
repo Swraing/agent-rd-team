@@ -30,9 +30,9 @@ describe('Retry', () => {
     render(<TeamPage pollMs={60_000} />)
     await screen.findAllByTestId('kt-lane')
     expect(within(laneOf('tester')).getByText(NEVER, { exact: false })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '↻ Retry 1 failed role' }))
-    await user.click(within(laneOf('tester')).getByRole('button', { name: '↻ Retry' }))
-    await user.click(screen.getByRole('button', { name: 'Retry Testing' }))
+    await user.click(screen.getByRole('button', { name: '↻ 重試 1 個失敗角色' }))
+    await user.click(within(laneOf('tester')).getByRole('button', { name: '↻ 重試' }))
+    await user.click(screen.getByRole('button', { name: '重試 Testing' }))
     await waitFor(() =>
       expect(posts()).toEqual([
         [`${API}/runs/r1006a/retry`, {}],
@@ -40,7 +40,7 @@ describe('Retry', () => {
         [`${API}/runs/r1006a/retry`, { roles: ['tester'] }],
       ]),
     )
-    expect(within(laneOf('backend')).queryByRole('button', { name: '↻ Retry' })).toBeNull()
+    expect(within(laneOf('backend')).queryByRole('button', { name: '↻ 重試' })).toBeNull()
   })
 
   test('a refused retry says why', async () => {
@@ -53,14 +53,14 @@ describe('Retry', () => {
     })
     render(<TeamPage pollMs={60_000} />)
     await screen.findAllByTestId('kt-lane')
-    await user.click(screen.getByRole('button', { name: '↻ Retry 1 failed role' }))
-    expect(await screen.findByText(/Retry failed: A run is already going \(r1006b\); only one at a time/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '↻ 重試 1 個失敗角色' }))
+    expect(await screen.findByText(/重試失敗： A run is already going \(r1006b\); only one at a time/)).toBeInTheDocument()
   })
 
   test('nothing failed: no retry anywhere', async () => {
     setApiRoutes({ [`GET ${API}/board*`]: () => runningBoard() })
     render(<TeamPage pollMs={60_000} />)
     await screen.findAllByTestId('kt-lane')
-    expect(screen.queryByRole('button', { name: /Retry/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /重試/ })).toBeNull()
   })
 })

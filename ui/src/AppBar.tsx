@@ -25,16 +25,16 @@ export const APP_CSS = `
 `
 
 const TABS: [ViewKind, string, string][] = [
-  ['cto', 'CTO view', 'All deliveries: results and requirement flow'],
-  ['item', 'Delivery detail', 'One delivery: cycle time, where the time went, cost, quality, value stream, human decisions'],
-  ['board', 'Team board', 'How the agent team delivers: roles, gates, checks, sign-off'],
+  ['cto', 'CTO 檢視', '所有交付的成果與需求進度'],
+  ['item', '交付詳情', '單次交付的週期、時間分配、成本、品質、價值流與人工決策'],
+  ['board', '團隊看板', '查看代理團隊的角色、審核關卡、檢查與簽核'],
 ]
 
 export function AppBar({ view, projection, onView, onProjection, item }: { view: ViewKind; projection: boolean; onView: (v: ViewKind) => void; onProjection: () => void; item?: string }) {
   return (
     <header className="kt-appbar" data-testid="kt-appbar">
       <h1>Agent R&amp;D Team</h1>
-      <div className="kt-tabs" role="tablist" aria-label="Views">
+      <div className="kt-tabs" role="tablist" aria-label="檢視">
         {TABS.map(([k, name, hint]) => (
           <button type="button" role="tab" key={k} aria-selected={view === k} title={k === 'item' && item ? `${hint} (${item})` : hint} onClick={() => view !== k && onView(k)}>
             {name}
@@ -42,8 +42,8 @@ export function AppBar({ view, projection, onView, onProjection, item }: { view:
         ))}
       </div>
       <span className="kt-appbar-grow" />
-      <button type="button" className={`kt-btn${projection ? ' is-on' : ''}`} onClick={onProjection} title={projection ? 'Exit projection (Esc)' : 'Full screen, large text; stays on when you switch views'}>
-        {projection ? 'Exit projection' : 'Projection'}
+      <button type="button" className={`kt-btn${projection ? ' is-on' : ''}`} onClick={onProjection} title={projection ? '退出投影模式（Esc）' : '全螢幕、大字顯示。切換檢視時會保持開啟。'}>
+        {projection ? '退出投影模式' : '投影模式'}
       </button>
     </header>
   )

@@ -50,7 +50,7 @@ export interface TopBarProps {
 }
 
 /** What the PR says on the board: Waiting to merge until a person signs the run off, then merged into main here (or signed only, imported). */
-export const PR_STATE: Record<string, string> = { open: 'Waiting to merge', merged: 'Merged', signed: 'Signed off' }
+export const PR_STATE: Record<string, string> = { open: '等待合併', merged: '已合併', signed: '已簽核' }
 
 export function TopBar({ board, run, projection, follow, startOpen, onSelect, onProjection, onFollow, onStart, onStop, onOutputs, onRetry, onFolder, onCleanup, onHide, onReplay, inApp = false, onItem, replaying = false, folderOpen = false }: TopBarProps) {
   const failed = run ? run.roles.filter((l) => l.status === 'failed') : []
@@ -63,18 +63,18 @@ export function TopBar({ board, run, projection, follow, startOpen, onSelect, on
         {run && meta && (
           <>
             {onItem ? (
-              <button type="button" className="kt-run-title kt-run-link" onClick={() => onItem({ run: run.id })} title={`Delivery detail: cycle time, where the time went, cost, quality, value stream (${run.requirement || run.title})`}>
+              <button type="button" className="kt-run-title kt-run-link" onClick={() => onItem({ run: run.id })} title={`交付詳情：週期、時間分配、成本、品質、價值流（${run.requirement || run.title})`}>
                 {run.delivery?.name || run.title}
               </button>
             ) : (
               <span className="kt-run-title" title={run.requirement || run.title}>{run.delivery?.name || run.title}</span>
             )}
             {run.issue && (onItem ? (
-              <button type="button" className="kt-pill tone-info kt-mono kt-pill-btn" data-testid="kt-issue" onClick={() => onItem({ run: run.id })} title={`Issue ${run.issue.id} · ${issueKind(run.issue.kind)} · raised by ${deliveryLabel(run.issue.reporter)} · Delivery detail`}>
+              <button type="button" className="kt-pill tone-info kt-mono kt-pill-btn" data-testid="kt-issue" onClick={() => onItem({ run: run.id })} title={`Issue ${run.issue.id} · ${issueKind(run.issue.kind)} · 提出者 ${deliveryLabel(run.issue.reporter)} · 交付詳情`}>
                 {run.issue.id}
               </button>
             ) : (
-              <span className="kt-pill tone-info kt-mono" data-testid="kt-issue" title={`Issue ${run.issue.id} · ${issueKind(run.issue.kind)} · raised by ${deliveryLabel(run.issue.reporter)}`}>
+              <span className="kt-pill tone-info kt-mono" data-testid="kt-issue" title={`Issue ${run.issue.id} · ${issueKind(run.issue.kind)} · 提出者 ${deliveryLabel(run.issue.reporter)}`}>
                 {run.issue.id}
               </span>
             ))}
@@ -83,12 +83,12 @@ export function TopBar({ board, run, projection, follow, startOpen, onSelect, on
               {meta.label}
             </span>
             {run.imported && (
-              <span className="kt-pill tone-info" title={`This run was made on "${run.imported.from}" and imported here to view and replay; the code and sessions stay on that Mac`}>
-                Imported · {run.imported.from}
+              <span className="kt-pill tone-info" title={`此輪執行在「${run.imported.from}」上完成。已匯入供查看與重播，程式碼和工作階段仍留在原本那台 Mac。`}>
+                已匯入 · {run.imported.from}
               </span>
             )}
             {!projection && run.pr ? (
-              <span className="kt-run-meta kt-mono" data-testid="kt-pr" title={`${run.pr.files} file${run.pr.files === 1 ? '' : 's'} · +${run.pr.added} −${run.pr.removed} · checks ${run.pr.checks}${run.pr.review ? ` · ${run.pr.review}` : ''}`}>
+              <span className="kt-run-meta kt-mono" data-testid="kt-pr" title={`${run.pr.files} 個檔案 · +${run.pr.added} −${run.pr.removed} · 檢查 ${run.pr.checks}${run.pr.review ? ` · ${run.pr.review}` : ''}`}>
                 PR #{run.pr.number} · {run.pr.head} → {run.pr.base} · {PR_STATE[run.pr.state]}
               </span>
             ) : (
@@ -103,67 +103,67 @@ export function TopBar({ board, run, projection, follow, startOpen, onSelect, on
       </div>
       <div className="kt-actions">
         {!projection && runs.length > 1 && run && (
-          <select className="kt-select" aria-label="Select run" value={run.id} onChange={(e) => onSelect(e.target.value)}>
+          <select className="kt-select" aria-label="選擇執行項目" value={run.id} onChange={(e) => onSelect(e.target.value)}>
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name || r.title}{r.issue ? ` (${r.issue})` : ''} · {r.imported ? 'Imported · ' : ''}{runMeta(r.status).label} · Tests {r.tests.passed}/{r.tests.total}
+                {r.name || r.title}{r.issue ? ` (${r.issue})` : ''} · {r.imported ? '已匯入 · ' : ''}{runMeta(r.status).label} · 測試 {r.tests.passed}/{r.tests.total}
               </option>
             ))}
           </select>
         )}
         {!projection && !replaying && run && onHide && !isRunActive(run.status) && (
-          <button type="button" className="kt-btn kt-btn-icon" onClick={() => onHide(run.id)} title="Remove this run from the list (the record and code stay on this Mac)" aria-label="Remove this run from the list">
+          <button type="button" className="kt-btn kt-btn-icon" onClick={() => onHide(run.id)} title="從清單移除此輪執行。記錄和程式碼會保留在這台 Mac。" aria-label="從清單移除此輪執行">
             🗑
           </button>
         )}
         {run && onReplay && !replaying && !isRunActive(run.status) && run.events.length > 0 && (
-          <button type="button" className="kt-btn" onClick={onReplay} title="Replay this run from its record: who did what and when, where work was sent back, how tests went from red to green. No agent is called and no credits are spent">
-            ▶ Replay
+          <button type="button" className="kt-btn" onClick={onReplay} title="依記錄重播此輪執行，查看各角色的工作、退回記錄與測試結果。不會呼叫代理或扣除點數。">
+            ▶ 重播
           </button>
         )}
         {!projection && !replaying && board && (board.runs.length > 0 || run) && (
           <button type="button" className="kt-btn is-primary" aria-expanded={startOpen} onClick={onStart}>
-            New requirement
+            新需求
           </button>
         )}
         {!projection && !replaying && run && isRunActive(run.status) && (
           <button type="button" className="kt-btn is-danger" onClick={onStop}>
-            Stop
+            停止
           </button>
         )}
         {!projection && !replaying && onCleanup && board && board.runs.length > 0 && !board.runs.some((r) => isRunActive(r.status)) && (
-          <button type="button" className="kt-btn" onClick={onCleanup} title="Delete the sessions that finished runs opened in the Kiro Crew sidebar (signed-off runs keep theirs, so replay can still open them); run records and code are kept">
-            Clean up finished sessions
+          <button type="button" className="kt-btn" onClick={onCleanup} title="從 Kiro Crew 側邊欄清除已完成的工作階段。記錄、程式碼及已簽核項目的工作階段會保留，以便重播。">
+            清理已完成的工作階段
           </button>
         )}
         {!projection && !replaying && !run?.imported && onRetry && failed.length > 0 && (
-          <button type="button" className="kt-btn is-danger is-solid" onClick={onRetry} title={`Give the failed roles another round: ${failed.map((l) => l.title).join(', ')}`}>
-            ↻ Retry {failed.length} failed role{failed.length === 1 ? '' : 's'}
+          <button type="button" className="kt-btn is-danger is-solid" onClick={onRetry} title={`讓失敗的角色再試一輪： ${failed.map((l) => l.title).join(', ')}`}>
+            ↻ 重試 {failed.length} 個失敗角色
           </button>
         )}
         {!projection && run && !run.imported && onFolder && (
-          <button type="button" className="kt-btn" aria-expanded={folderOpen} onClick={onFolder} title="Which folder on this Mac holds the project: open it in Finder or Kiro">
-            📁 Folder
+          <button type="button" className="kt-btn" aria-expanded={folderOpen} onClick={onFolder} title="查看專案所在的資料夾，並用 Finder 或 Kiro 開啟。">
+            📁 資料夾
           </button>
         )}
         {run && onOutputs && run.roles.length > 0 && (
-          <button type="button" className="kt-btn" onClick={() => onOutputs({ role: run.roles[0].key })} title="See what each role delivered, step by step: documents, code, replies, what it did">
-            Outputs
+          <button type="button" className="kt-btn" onClick={() => onOutputs({ role: run.roles[0].key })} title="逐步查看每個角色的成果，包括文件、程式碼、回覆與操作記錄。">
+            產出
           </button>
         )}
         {run && onOutputs && !run.imported && !isRunActive(run.status) && run.base && run.tests.total > 0 && (
-          <button type="button" className="kt-btn" onClick={() => onOutputs({ role: 'run', tab: 'site' })} title="Run the site the team built on this machine and view it here">
-            Open site
+          <button type="button" className="kt-btn" onClick={() => onOutputs({ role: 'run', tab: 'site' })} title="在這台裝置執行並預覽團隊建置的網站。">
+            開啟網站
           </button>
         )}
         {run && (
-          <button type="button" className="kt-btn" aria-pressed={follow} onClick={onFollow} title="Automatically scroll to and enlarge the most active lane">
-            Follow
+          <button type="button" className="kt-btn" aria-pressed={follow} onClick={onFollow} title="自動捲動並放大最活躍的泳道。">
+            跟隨
           </button>
         )}
         {run && onProjection && (
-          <button type="button" className={`kt-btn${projection ? ' is-on' : ''}`} onClick={onProjection} title={projection ? 'Exit projection (Esc)' : 'Full screen, large text, actions hidden'}>
-            {projection ? 'Exit projection' : 'Projection'}
+          <button type="button" className={`kt-btn${projection ? ' is-on' : ''}`} onClick={onProjection} title={projection ? '退出投影模式（Esc）' : '全螢幕、大字顯示，並隱藏操作按鈕'}>
+            {projection ? '退出投影模式' : '投影模式'}
           </button>
         )}
       </div>
@@ -179,7 +179,7 @@ const hue = (i: number) => (i * 47 + 200) % 360
 
 export function Kpis({ run, reducedMotion, onRole }: { run: RunDetail; reducedMotion: boolean; onRole?: (key: string) => void }) {
   return (
-    <div className="kt-kpis" role="group" aria-label="Metrics">
+    <div className="kt-kpis" role="group" aria-label="指標">
       <TestsKpi tests={run.tests} reducedMotion={reducedMotion} />
       {phased(run) ? <GatesKpi run={run} /> : <ParallelKpi run={run} reducedMotion={reducedMotion} />}
       <RolesKpi run={run} onRole={onRole} />
@@ -197,8 +197,8 @@ function TestsKpi({ tests, reducedMotion }: { tests: TestWall; reducedMotion: bo
   const cells = groupByAc(tests.cases).flatMap((g) => g.cases)
   return (
     <div className={`kt-kpi kt-kpi-tests${green ? ' is-green' : ''}`}>
-      <div className="kt-kpi-label">Tests passed</div>
-      <div className="kt-kpi-value" data-testid="kt-tests-counter" aria-label={`Tests passed ${tests.passed}/${tests.total}`}>
+      <div className="kt-kpi-label">通過的測試</div>
+      <div className="kt-kpi-value" data-testid="kt-tests-counter" aria-label={`通過的測試 ${tests.passed}/${tests.total}`}>
         <span className={`kt-kpi-big${pop ? ' is-pop' : ''}`} key={pop}>
           {shown}
         </span>
@@ -210,8 +210,8 @@ function TestsKpi({ tests, reducedMotion }: { tests: TestWall; reducedMotion: bo
         ))}
       </div>
       <div className="kt-kpi-note">
-        {tests.total ? (green ? <b className="tone-ok">All green</b> : <b className="tone-bad">{tests.failed} red</b>) : 'No tests yet'}
-        {tests.at ? ` · run ${fmtAgo(now - tests.at)}` : ''}
+        {tests.total ? (green ? <b className="tone-ok">全部通過</b> : <b className="tone-bad">{tests.failed} 項失敗</b>) : '尚無測試'}
+        {tests.at ? ` · 執行於 ${fmtAgo(now - tests.at)}` : ''}
       </div>
     </div>
   )
@@ -230,7 +230,7 @@ function GatesKpi({ run }: { run: RunDetail }) {
   const people = run.roles.filter((l) => l.gate === 'approved').length + run.events.filter((e) => e.kind === 'bounce' && e.from === 'person').length
   return (
     <div className="kt-kpi kt-kpi-gates">
-      <div className="kt-kpi-label">Gate record · rounds of changes under the constraints</div>
+      <div className="kt-kpi-label">關卡記錄 · 依限制調整的輪次</div>
       <div className="kt-kpi-value" data-testid="kt-gates">
         {first ? (
           <span className="kt-gates-score">
@@ -240,13 +240,13 @@ function GatesKpi({ run }: { run: RunDetail }) {
             <span className="kt-kpi-of">/{run.tests.total}</span>
           </span>
         ) : (
-          <span className="kt-kpi-mid">Checks have not run yet</span>
+          <span className="kt-kpi-mid">尚未執行檢查</span>
         )}
       </div>
       <div className="kt-gates-rows">
-        <span className={testBacks ? 'is-hit' : ''}>Sent back by checks <b>{testBacks}</b>×</span>
-        <span className={reviewBacks ? 'is-hit' : ''}>Sent back by review <b>{reviewBacks}</b> round{reviewBacks === 1 ? '' : 's'}</span>
-        <span className={people ? 'is-hit' : ''}>Human decisions <b>{people}</b>×</span>
+        <span className={testBacks ? 'is-hit' : ''}>檢查未過退回 <b>{testBacks}</b>×</span>
+        <span className={reviewBacks ? 'is-hit' : ''}>審查退回 <b>{reviewBacks}</b> 輪</span>
+        <span className={people ? 'is-hit' : ''}>人工決策 <b>{people}</b>×</span>
       </div>
     </div>
   )
@@ -262,21 +262,21 @@ function UsedKpi({ run }: { run: RunDetail }) {
   const agents = run.roles.filter((l) => l.attempt > 0 && l.status !== 'waiting' && l.status !== 'skipped').length
   return (
     <div className="kt-kpi kt-kpi-used">
-      <div className="kt-kpi-label">What this run used</div>
+      <div className="kt-kpi-label">本輪使用的資源</div>
       <div className="kt-used-row">
-        <b>Kiro Crew</b> base · sessions ×{agents} · approvals · audit
+        <b>Kiro Crew</b> 平台 · 工作階段 ×{agents} · 核准 · 稽核
       </div>
       <div className="kt-used-row">
-        <b>AI-DLC</b> experts {AIDLC_AGENTS.filter((a) => used.has(a.key)).length}/14
-        {used.size > AIDLC_AGENTS.filter((a) => used.has(a.key)).length ? ` + custom ${used.size - AIDLC_AGENTS.filter((a) => used.has(a.key)).length}` : ''}
+        <b>AI-DLC</b> 位專家 {AIDLC_AGENTS.filter((a) => used.has(a.key)).length}/14
+        {used.size > AIDLC_AGENTS.filter((a) => used.has(a.key)).length ? ` + 自訂 ${used.size - AIDLC_AGENTS.filter((a) => used.has(a.key)).length}` : ''}
         <span className="kt-used-dots" aria-hidden="true">
           {AIDLC_AGENTS.map((a) => (
-            <i key={a.key} className={used.has(a.key) ? 'is-on' : ''} title={`${a.name}${used.has(a.key) ? ': used this run' : ': not used this run'}`} />
+            <i key={a.key} className={used.has(a.key) ? 'is-on' : ''} title={`${a.name}${used.has(a.key) ? '：本輪有使用' : '：本輪未使用'}`} />
           ))}
         </span>
       </div>
       <div className="kt-used-row">
-        <b>Company standards</b> {run.standards.length ? `${run.standards.filter((s) => s.kind === 'standard').length} apply · ` : ''}company checks {company} · written by the team {written}
+        <b>公司規範</b> {run.standards.length ? `${run.standards.filter((s) => s.kind === 'standard').length} 項適用 · ` : ''}公司檢查 {company} · 團隊撰寫 {written}
       </div>
     </div>
   )
@@ -292,28 +292,28 @@ function ParallelKpi({ run, reducedMotion }: { run: RunDetail; reducedMotion: bo
   const segTotal = segs.reduce((a, l) => a + l.active_s, 0) || 1
   return (
     <div className="kt-kpi kt-kpi-par">
-      <div className="kt-kpi-label">Time saved by parallel work · wall clock against one agent doing it all</div>
+      <div className="kt-kpi-label">平行作業省下的時間 · 實際時間與單一代理依序作業的估算</div>
       <div className="kt-kpi-value" data-testid="kt-saving">
         {saved_s >= 60 ? (
           <span className="kt-saving">
-            Parallel work saved <span className="kt-kpi-big">{minutes}</span> min
+            平行作業節省 <span className="kt-kpi-big">{minutes}</span> 分鐘
           </span>
         ) : (
-          <span className="kt-kpi-mid">No time saved yet</span>
+          <span className="kt-kpi-mid">目前尚未省時</span>
         )}
-        {speedup !== null && speedup > 1.05 && <span className="kt-speedup" title="Serial estimate ÷ wall clock">×{speedup.toFixed(1)}</span>}
+        {speedup !== null && speedup > 1.05 && <span className="kt-speedup" title="依序作業的估算時間 ÷ 實際經過時間">×{speedup.toFixed(1)}</span>}
       </div>
       <div className="kt-bars">
         <div className="kt-bar-row">
-          <span className="kt-bar-name">Wall clock</span>
-          <span className="kt-bar" title={`Actual time ${fmtClock(wall)}`}>
+          <span className="kt-bar-name">實際經過時間</span>
+          <span className="kt-bar" title={`實際時間 ${fmtClock(wall)}`}>
             <i className="kt-bar-wall" style={{ width: `${(wall / max) * 100}%` }} />
           </span>
           <span className="kt-bar-val kt-mono">{fmtClock(wall)}</span>
         </div>
         <div className="kt-bar-row">
-          <span className="kt-bar-name">Serial estimate</span>
-          <span className="kt-bar is-segs" title={`Each role's own working time added up: ${fmtClock(run.serial_s)} (${fmtSpan(run.serial_s)})`}>
+          <span className="kt-bar-name">依序作業估算</span>
+          <span className="kt-bar is-segs" title={`將各角色的工時加總： ${fmtClock(run.serial_s)} (${fmtSpan(run.serial_s)})`}>
             {segs.map((l, i) => (
               <i key={l.key} className="kt-bar-seg" style={{ width: `${(l.active_s / segTotal) * (run.serial_s / max) * 100}%`, '--h': hue(i) } as CSSProperties} title={`${l.title} ${fmtClock(l.active_s)}`} />
             ))}
@@ -332,7 +332,7 @@ function RolesKpi({ run, onRole }: { run: RunDetail; onRole?: (key: string) => v
   const unmerged = run.roles.filter((l) => l.status === 'done' && l.writable.length > 0).length
   return (
     <div className="kt-kpi kt-kpi-roles">
-      <div className="kt-kpi-label">Roles done</div>
+      <div className="kt-kpi-label">已完成的角色</div>
       <div className="kt-kpi-value" data-testid="kt-roles-counter">
         <span className="kt-kpi-big">{done}</span>
         <span className="kt-kpi-of">/{run.roles.length}</span>
@@ -343,7 +343,7 @@ function RolesKpi({ run, onRole }: { run: RunDetail; onRole?: (key: string) => v
             key={l.key}
             type="button"
             className={`kt-role-dot tone-${laneMeta(l).tone}${WORKING.has(l.status) ? ' is-working' : ''}`}
-            title={`${l.title}: ${laneMeta(l).label} (click to show only it)`}
+            title={`${l.title}: ${laneMeta(l).label} （按一下只顯示此角色）`}
             aria-label={`${l.title}: ${laneMeta(l).label}`}
             onClick={() => onRole?.(l.key)}
           >
@@ -352,9 +352,9 @@ function RolesKpi({ run, onRole }: { run: RunDetail; onRole?: (key: string) => v
         ))}
       </div>
       <div className="kt-kpi-note">
-        {working ? <b className="tone-run">Running now {working}</b> : 'None running'}
-        {stuck ? <b className="tone-warn"> · {stuck} stalled or waiting for you</b> : null}
-        {unmerged ? ` · ${unmerged} waiting to merge` : ''}
+        {working ? <b className="tone-run">執行中 {working}</b> : '目前無角色執行中'}
+        {stuck ? <b className="tone-warn"> · {stuck} 個角色停滯或等待你的處理</b> : null}
+        {unmerged ? ` · ${unmerged} 等待合併` : ''}
       </div>
     </div>
   )
@@ -364,11 +364,11 @@ function CreditsKpi({ credits, reducedMotion }: { credits: number | null; reduce
   const shown = useTween(credits ?? 0, 900, reducedMotion)
   return (
     <div className="kt-kpi kt-kpi-credits">
-      <div className="kt-kpi-label">credits</div>
+      <div className="kt-kpi-label">點數</div>
       <div className="kt-kpi-value">
         <span className="kt-kpi-big">{credits === null ? '—' : fmtCredits(shown)}</span>
       </div>
-      <div className="kt-kpi-note">{credits === null ? 'KiroCrew has not reported yet' : 'Total for the whole run'}</div>
+      <div className="kt-kpi-note">{credits === null ? 'Kiro Crew 尚未回報' : '這次執行的總用量'}</div>
     </div>
   )
 }
@@ -386,26 +386,26 @@ export interface StartOptions {
 export type StartFn = (requirement: string, opts?: StartOptions) => Promise<void>
 
 /** A one-sentence requirement for tests and the preview page. */
-export const DEMO_REQUIREMENT = 'Build an MVP online shop for Shanye Coffee: customers can browse products by category, view details, add to the cart and place an order.'
+export const DEMO_REQUIREMENT = '為山野咖啡建立 MVP 網路商店。顧客可依分類瀏覽商品、查看詳情、加入購物車並下單。'
 export type PreviewFn = (requirement: string) => Promise<RoutePick>
 /** The models Kiro Crew offers for the start form (an empty list when it cannot say). */
 export type ModelsFn = () => Promise<ModelChoice[]>
 
 /** One model in the model list: its name and Kiro's credit rate. */
 export function modelLabel(m: ModelChoice): string {
-  return m.rate != null ? `${m.name} · ${m.rate}x credits` : m.name
+  return m.rate != null ? `${m.name} · ${m.rate}倍點數` : m.name
 }
 
 /** Ready-made requirements at the example company Larkspur Outfitters (fictitious): one fills the requirement box. */
 export const SCENARIOS: ReadonlyArray<{ label: string; hint: string; text: string }> = [
-  { label: 'Black Friday · storewide sale', hint: 'Larkspur Outfitters online store: starts from the campaign template, a person approves going live', text: 'Black Friday sale: discount 20 products with spend-and-save offers, show a countdown, the reference price and the final price on the campaign page, and let operations configure it in the back office and go live with one click.' },
+  { label: '黑色星期五 · 全店促銷', hint: 'Larkspur Outfitters 網路商店。從活動範本開始，由人員核准上線。', text: '黑色星期五（Black Friday）促銷：20 件商品打折，並提供滿額折抵。活動頁（campaign page）顯示倒數、參考價（reference price）與實際售價。營運人員可在後台設定活動並一鍵上線。' },
 ]
 
 const TEAM_CHOICES: ReadonlyArray<{ value: string; label: string }> = [
-  { value: 'auto', label: 'Pick the team from the requirement automatically (recommended)' },
-  { value: 'team-promo.json', label: 'Larkspur Outfitters · Black Friday sale' },
-  { value: 'team-aidlc.json', label: 'AI-DLC expert team (13 roles, any new requirement)' },
-  { value: 'team-bugfix.json', label: 'Bug fix · two-person squad (project directory required)' },
+  { value: 'auto', label: '依需求自動選擇團隊（建議）' },
+  { value: 'team-promo.json', label: 'Larkspur Outfitters · 黑色星期五促銷' },
+  { value: 'team-aidlc.json', label: 'AI-DLC 專家團隊（13 個角色，適用各類新需求）' },
+  { value: 'team-bugfix.json', label: '修正錯誤 · 雙人小組（須提供專案資料夾）' },
 ]
 
 /** Team selection preview: the team the orchestrator picks for the requirement, the official AI-DLC scope it follows, and which of
@@ -414,7 +414,7 @@ export function TeamPick({ pick }: { pick: RoutePick | null }) {
   if (!pick?.team) {
     return (
       <p className="kt-pick is-empty" data-testid="kt-pick">
-        The orchestrator is picking a team from the keywords in the requirement…
+        正在依照需求中的關鍵字選擇團隊…
       </p>
     )
   }
@@ -425,22 +425,22 @@ export function TeamPick({ pick }: { pick: RoutePick | null }) {
   const kb = pick.knowledge
   const phases = PHASES.map((ph) => ({ ...ph, roles: t.roles.filter((r) => r.phase === ph.key) })).filter((ph) => ph.roles.length)
   return (
-    <section className="kt-pick" aria-label="Team selection preview" data-testid="kt-pick">
-      <p className="kt-pick-team" title={pick.matched.length ? `Based on "${pick.matched.join('", "')}" in the requirement` : 'No particular clues; using the default flow'}>
-        <b>{t.name}</b> · {t.people?.length ? `${t.roles.length} of ${t.people.length} members picked` : `${t.roles.length} member${t.roles.length === 1 ? '' : 's'}`} · {pick.why}
+    <section className="kt-pick" aria-label="團隊選擇預覽" data-testid="kt-pick">
+      <p className="kt-pick-team" title={pick.matched.length ? `依照需求中的「${pick.matched.join('", "')}」選擇` : '沒有符合的關鍵字，使用預設流程'}>
+        <b>{t.name}</b> · {t.people?.length ? `${t.roles.length} ／ ${t.people.length} 位成員入選` : `${t.roles.length} 位成員`} · {pick.why}
       </p>
-      <ol className="kt-pick-phases" aria-label="By AI-DLC phase">
+      <ol className="kt-pick-phases" aria-label="依 AI-DLC 階段">
         {phases.map((ph) => (
           <li key={ph.key}>
             <span className="kt-pick-phase">
               {ph.n} {ph.title}
             </span>
             {ph.roles.map((r) => (
-              <span key={r.key} className={`kt-pick-role${r.on_crew === false ? ' is-absent' : ''}`} title={`${r.stage}${r.member ? ` · Crew member ${r.member}` : ''}`}>
+              <span key={r.key} className={`kt-pick-role${r.on_crew === false ? ' is-absent' : ''}`} title={`${r.stage}${r.member ? ` · Crew 成員 ${r.member}` : ''}`}>
                 <RoleIcon role={r.icon || r.key} size={16} />
                 <span>
-                  {r.title} agent
-                  {r.gate ? <em> · human approval</em> : null}
+                  {r.title} 代理
+                  {r.gate ? <em> · 人工審核</em> : null}
                   {r.assignment && <small>{r.assignment}</small>}
                 </span>
               </span>
@@ -450,46 +450,46 @@ export function TeamPick({ pick }: { pick: RoutePick | null }) {
       </ol>
       {t.official_stages ? (
         <p className="kt-dim">
-          Covers {t.stages.length} stage{t.stages.length === 1 ? '' : 's'} of the AI-DLC {t.scope} flow: {t.stages.join(', ')}
-          {t.extra_stages.length > 0 && `; plus ${t.extra_stages.join(', ')} (${t.extra_note})`}
+          涵蓋 {t.stages.length} 個 AI-DLC {t.scope} 階段： {t.stages.join(', ')}
+          {t.extra_stages.length > 0 && `，另含 ${t.extra_stages.join(', ')} (${t.extra_note})`}
         </p>
       ) : null}
-      <div className="kt-pick-roster" aria-label="The 14 official AI-DLC experts and the company's own">
+      <div className="kt-pick-roster" aria-label="14 位 AI-DLC 官方專家及公司自訂成員">
         {experts.map((a) => (
-          <span key={a.key} className={`kt-pick-agent${used.has(a.key) ? ' is-used' : ''}${a.custom ? ' is-custom' : ''}`} title={used.has(a.key) ? 'Will be called this run' : 'Will not be called this run'}>
+          <span key={a.key} className={`kt-pick-agent${used.has(a.key) ? ' is-used' : ''}${a.custom ? ' is-custom' : ''}`} title={used.has(a.key) ? '本輪會分派任務' : '本輪不會分派任務'}>
             {a.name}
           </span>
         ))}
       </div>
       {absent.some((r) => r.optional) && (
         <p className="kt-warn" data-testid="kt-pick-unhired">
-          <span title="Optional role: if this member is not under Crew Agents when the run is handed to the team, it stays out of this run and its part is left as the template has it">
-            {absent.filter((r) => r.optional).map((r) => r.title).join(', ')} not on Crew, so not in this run (add {absent.filter((r) => r.optional).map((r) => r.member).join(', ')} under Crew Agents, then hand the requirement to the team to include it)
+          <span title="選用角色。若交付需求時尚未加入 Crew Agents，這次執行會略過該角色，並保留範本內原有的內容。">
+            {absent.filter((r) => r.optional).map((r) => r.title).join(', ')} 尚未加入 Crew，本輪不參與（請先將 {absent.filter((r) => r.optional).map((r) => r.member).join(', ')} 加入 Crew Agents，再將需求交給團隊）
           </span>
         </p>
       )}
       {absent.some((r) => !r.optional) && (
         <p className="kt-warn">
-          <span title="If it is not added, the run stops and waits when its turn comes; once added it starts automatically">{absent.filter((r) => !r.optional).map((r) => r.title).join(', ')} not on the team yet (add {absent.filter((r) => !r.optional).map((r) => r.member).join(', ')} under Crew Agents; if not added, the run stops and waits when its turn comes)</span>
+          <span title="輪到該角色時會暫停，新增成員後會自動繼續。">{absent.filter((r) => !r.optional).map((r) => r.title).join(', ')} 尚未加入團隊（請將 {absent.filter((r) => !r.optional).map((r) => r.member).join(', ')} 加入 Crew Agents。若未新增，輪到該角色時會暫停等待）</span>
         </p>
       )}
       {pick.standards && pick.standards.length > 0 && (
-        <div className="kt-pick-std" aria-label="Applicable company standards">
-          <b>Applicable standards:</b>
+        <div className="kt-pick-std" aria-label="適用的公司規範">
+          <b>適用規範：</b>
           {pick.standards.map((s) => (
             <span key={s.id} className={`kt-pick-agent is-used is-${s.kind}`} title={`${s.owner ? `${s.owner} · ` : ''}${s.why}`}>
-              {s.kind === 'data' ? 'Data: ' : ''}{s.title}
+              {s.kind === 'data' ? '資料：' : ''}{s.title}
             </span>
           ))}
         </div>
       )}
       {kb && (
         <p className={kb.present === false ? 'kt-warn' : 'kt-dim'}>
-          Knowledge base "{kb.name}": {kb.present === false ? `not attached yet; add ${kb.path || 'knowledge/larkspur'} in the Crew sidebar under Knowledge base > Sources` : kb.present === null ? 'Reading' : `${kb.items ?? 0} document${kb.items === 1 ? '' : 's'}${kb.status === 'synced' ? ' · synced' : ' · indexing'}`}
+          知識庫「{kb.name}」： {kb.present === false ? `尚未連結，請將 ${kb.path || 'knowledge/larkspur'} 加入 Crew 側邊欄的 Knowledge base → Sources` : kb.present === null ? '讀取中' : `${kb.items ?? 0} 份文件${kb.status === 'synced' ? ' · 已同步' : ' · 建立索引中'}`}
         </p>
       )}
-      {t.source && <p className="kt-dim">Code repository: {t.source}</p>}
-      {t.needs_source && !t.source && <p className="kt-warn">This team works on an existing project: enter the project's code directory below.</p>}
+      {t.source && <p className="kt-dim">程式碼儲存庫： {t.source}</p>}
+      {t.needs_source && !t.source && <p className="kt-warn">此團隊在既有專案上工作。請在下方輸入專案的程式碼資料夾。</p>}
     </section>
   )
 }
@@ -552,8 +552,8 @@ export function StartForm({ onStart, onCancel, preview, models, refreshMs = PREV
     }
   }
   return (
-    <form className="kt-start" onSubmit={submit} aria-label="Give a requirement to the agent team">
-      <div className="kt-scenarios" role="group" aria-label="Example requirements">
+    <form className="kt-start" onSubmit={submit} aria-label="將需求交給代理團隊">
+      <div className="kt-scenarios" role="group" aria-label="需求範例">
         {SCENARIOS.map((s) => (
           <button key={s.label} type="button" className={`kt-scenario${text === s.text ? ' is-on' : ''}`} onClick={() => setText(s.text)} title={s.hint}>
             <b>{s.label}</b>
@@ -561,15 +561,15 @@ export function StartForm({ onStart, onCancel, preview, models, refreshMs = PREV
           </button>
         ))}
       </div>
-      <label htmlFor="kt-req">Requirement for the agent team</label>
-      <p className="kt-dim kt-req-hint">One sentence is enough: the orchestrator picks a team from it, the team first turns it into a scope, acceptance criteria and a work split, and nothing goes further until you approve at the gate.</p>
+      <label htmlFor="kt-req">提供給代理團隊的需求</label>
+      <p className="kt-dim kt-req-hint">一句話即可。系統會依需求選擇團隊，再由該團隊擬定範圍、驗收條件與分工。經你核准後才會繼續。</p>
       <textarea id="kt-req" value={text} rows={3} onChange={(e) => setText(e.target.value)} placeholder={SCENARIOS[0].text} />
       {preview && team === 'auto' && <TeamPick pick={pick} />}
       {choices.length > 0 && (
         <label className="kt-start-field kt-start-model">
-          <span>Model (used by every role in this run)</span>
-          <select value={model} onChange={(e) => setModel(e.target.value)} title={choices.find((c) => c.id === model)?.description || 'The model set in the team file'}>
-            <option value="">Team default</option>
+          <span>模型（本輪的所有角色共用）</span>
+          <select value={model} onChange={(e) => setModel(e.target.value)} title={choices.find((c) => c.id === model)?.description || '使用團隊檔指定的模型'}>
+            <option value="">團隊預設</option>
             {choices.map((c) => (
               <option key={c.id} value={c.id} title={c.description}>
                 {modelLabel(c)}
@@ -580,14 +580,14 @@ export function StartForm({ onStart, onCancel, preview, models, refreshMs = PREV
         </label>
       )}
       <details className="kt-start-more" open={team !== 'auto' || !!source}>
-      <summary>Advanced options</summary>
+      <summary>進階選項</summary>
       <div className="kt-start-row">
         <label className="kt-start-field">
-          <span>Code directory of an existing project (for bug fixes or taking over an existing product; leave empty for a new project)</span>
-          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="Absolute path of the directory, for example /Users/you/workplace/agent-rd-team/runs/r1009abcd/wt/_run" />
+          <span>既有專案的程式碼資料夾。修正錯誤或接手既有產品時使用，開新專案時留空。</span>
+          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="資料夾的絕對路徑，例如 /Users/you/workplace/agent-rd-team/runs/r1009abcd/wt/_run" />
         </label>
         <label className="kt-start-field is-narrow">
-          <span>Team</span>
+          <span>團隊</span>
           <select value={team} onChange={(e) => setTeam(e.target.value)}>
             {TEAM_CHOICES.filter((c) => preview || c.value !== 'auto').map((c) => (
               <option key={c.value} value={c.value}>
@@ -600,14 +600,14 @@ export function StartForm({ onStart, onCancel, preview, models, refreshMs = PREV
       </details>
       <div className="kt-start-actions">
         <button type="submit" className="kt-btn is-primary" disabled={busy}>
-          {busy ? 'Handing to the team…' : 'Hand to the team'}
+          {busy ? '正在交給團隊…' : '交給團隊'}
         </button>
         {onCancel && (
           <button type="button" className="kt-btn" onClick={onCancel}>
-            Cancel
+            取消
           </button>
         )}
-        <span className="kt-dim">Moves through the AI-DLC phases: you approve the requirement and the work split, and delivery passes company checks and an independent review first</span>
+        <span className="kt-dim">依 AI-DLC 流程執行。你先核准需求與分工，交付前還須通過公司檢查與獨立審查。</span>
       </div>
       {err && (
         <p className="kt-error" role="alert">
@@ -634,14 +634,14 @@ export function StopConfirm({ run, onConfirm, onCancel }: { run: RunDetail; onCo
   }
   return (
     <div className="kt-confirm" role="alertdialog" aria-labelledby="kt-stop-title" aria-describedby="kt-stop-desc">
-      <strong id="kt-stop-title">Stop "{run.title}"?</strong>
-      <span id="kt-stop-desc">{live ? `The ${live} running and queued agent${live === 1 ? '' : 's'} will be stopped, and roles that have not started will not be dispatched.` : 'Roles that have not started will not be dispatched.'}</span>
+      <strong id="kt-stop-title">停止「{run.title}」？</strong>
+      <span id="kt-stop-desc">{live ? `${live} 個執行中或排程中的代理將停止，尚未開始的角色也不會收到任務。` : '尚未開始的角色不會收到任務。'}</span>
       <span className="kt-confirm-actions">
         <button type="button" className="kt-btn is-danger is-solid" onClick={confirm} disabled={busy}>
-          {busy ? 'Stopping…' : 'Confirm stop'}
+          {busy ? '停止中…' : '確認停止'}
         </button>
         <button type="button" className="kt-btn" onClick={onCancel} autoFocus>
-          Cancel
+          取消
         </button>
       </span>
       {err && (
@@ -699,20 +699,20 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
     })
   const confirm = async () => {
     if (overrule && approve && !note.trim()) {
-      setErr('The review still says changes are needed: overruling it requires a reason')
+      setErr('審查仍要求修改。如要推翻審查結果，請填寫理由。')
       return
     }
     if (discuss && !note.trim()) {
-      setErr('Write what you want to ask or discuss')
+      setErr('請輸入想詢問或討論的內容')
       return
     }
     if (!approve && !discuss && !overrule && !note.trim()) {
-      setErr('Say what to change when sending back')
+      setErr('退回時請說明要改什麼')
       return
     }
     const blank = asking ? questions.find((q) => !q.multi && answers[q.id]?.choice === 'other' && !answers[q.id].text.trim()) : undefined
     if (blank) {
-      setErr(`Decision ${blank.id} is set to "Other": write your decision`)
+      setErr(`決策 ${blank.id} 已選「其他」，請填寫你的決定`)
       return
     }
     setBusy(true)
@@ -725,20 +725,20 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
       setBusy(false)
     }
   }
-  const title = discuss ? `Discuss ${label}` : overrule ? (approve ? `Approve ${label} anyway` : `Send back ${label} for another round`) : approve ? `Approve ${label}` : `Send back ${label}`
+  const title = discuss ? `討論 ${label}` : overrule ? (approve ? `仍要核准 ${label}` : `退回 ${label} 再做一輪`) : approve ? `核准 ${label}` : `退回 ${label}`
   const lead = discuss
-    ? `Write what you want to ask or discuss. ${who || 'It'} will answer and, if needed, change its own documents; the gate stays open, so approve or send back when you are done.`
-    : overrule ? (approve ? 'The review still says changes are needed and the send-back rounds are used up. Approving means you overrule the review and let it through: give a reason, it goes on the sign-off sheet, then it deploys.' : 'One more round as the review says: if you do not say who to send it back to, the members the review names get it; your comments go to them too, and yours win if they conflict with the review. The review looks again after the changes, then it comes back here.')
-      : report !== undefined ? (approve ? 'It deploys after approval. Your comment goes on the sign-off sheet.' : 'Say who to send it back to and what to change (for example "Send back: Frontend #2"). The review looks again after the changes, then it comes back here.')
-        : approve ? (asking ? 'After approval, the orchestrator starts the next phase with this work split. Pick an answer for each item below (the default is its recommendation); your decisions and comments go to every agent after it.' : 'After approval, the orchestrator starts the next phase with this work split. You can write comments here and they go to every agent after it (optional).')
-          : 'Write what to change; it rewrites according to your comments and hands it back for your approval.'
+    ? `請輸入想詢問或討論的內容。 ${who || '該角色'} 會回覆，並在需要時更新自己的文件。關卡會保持開啟，討論完畢後可核准或退回。`
+    : overrule ? (approve ? '審查仍要求修改，且已用完退回次數。如果核准，就會推翻審查結論並部署。請填寫理由，理由會列入簽核單。' : '依審查意見再做一輪。如果你沒有指定退回對象，系統會交給審查點名的成員，並一併轉交你的意見。若意見有衝突，以你的為準。完成修改後會再審查，然後回到這道關卡。')
+      : report !== undefined ? (approve ? '核准後就會部署。你的意見會列入簽核單。' : '請說明退回給誰，以及要改什麼（例如 "Send back: Frontend #2"）。完成修改後會再審查，然後回到這道關卡。')
+        : approve ? (asking ? '核准後，系統會依這份分工展開下一階段。請選擇每題的答案（預設為建議答案）。之後的每個代理都會收到你的決定及意見。' : '核准後，系統會依這份分工展開下一階段。你可在此留下意見，之後的每個代理都會收到。')
+          : '請說明要改什麼。代理會依你的意見修改，再交由你核准。'
   return (
     <div className={`kt-confirm kt-gate-dialog${approve ? ' is-approve' : ''}${discuss ? ' is-discuss' : ''}`} role="dialog" aria-labelledby="kt-gate-title" data-testid="kt-gate-dialog">
       <strong id="kt-gate-title">{title}</strong>
       <span>{lead}</span>
       {outputs.length > 0 && (
         <p className="kt-gate-docs" data-testid="kt-gate-docs">
-          <span className="kt-dim">Output of this phase:</span>
+          <span className="kt-dim">這個階段的產出：</span>
           {outputs.map((o) => (
             <button key={o.key} type="button" className="kt-chip-link" onClick={o.onOpen}>
               <RoleIcon role={o.icon || o.key} size={13} /> {o.title} ↗
@@ -754,9 +754,9 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
             if (q.multi) {
               const ticked = a.choices ?? []
               return (
-                <fieldset key={q.id} className="kt-gate-q" aria-label={`Decision ${q.id}`}>
+                <fieldset key={q.id} className="kt-gate-q" aria-label={`決策 ${q.id}`}>
                   <legend>
-                    <b>Decision {q.id}</b> {q.q}
+                    <b>決策 {q.id}</b> {q.q}
                   </legend>
                   {q.options.map((o) => (
                     <label key={o.key} className={ticked.includes(o.key) ? 'is-picked' : undefined}>
@@ -767,35 +767,35 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
                     </label>
                   ))}
                   <span className="kt-dim">
-                    {ticked.length ? `${ticked.length} selected` : 'Nothing is recorded if none is ticked'}
+                    {ticked.length ? `${ticked.length} 項已選` : '未勾選就不會記錄'}
                     {q.why && `; ${q.why}`}
                   </span>
                 </fieldset>
               )
             }
             return (
-              <fieldset key={q.id} className="kt-gate-q" aria-label={`Decision ${q.id}`}>
+              <fieldset key={q.id} className="kt-gate-q" aria-label={`決策 ${q.id}`}>
                 <legend>
-                  <b>Decision {q.id}</b> {q.q}
+                  <b>決策 {q.id}</b> {q.q}
                 </legend>
                 {q.options.map((o) => (
                   <label key={o.key} className={a.choice === o.key ? 'is-picked' : undefined}>
                     <input type="radio" name={`q-${q.id}`} checked={a.choice === o.key} onChange={() => answer(q.id, { choice: o.key })} />
                     <span>
                       {o.key}. {o.text}
-                      {o.key === q.recommend && <em className="kt-gate-rec">Recommended</em>}
+                      {o.key === q.recommend && <em className="kt-gate-rec">建議</em>}
                     </span>
                   </label>
                 ))}
                 <label className={a.choice === 'other' ? 'is-picked' : undefined}>
                   <input type="radio" name={`q-${q.id}`} checked={a.choice === 'other'} onChange={() => answer(q.id, { choice: 'other' })} />
-                  <span>Other</span>
-                  {a.choice === 'other' && <input className="kt-gate-other" aria-label={`Decision ${q.id}: other answer`} value={a.text} maxLength={300} onChange={(e) => answer(q.id, { text: e.target.value })} placeholder="Write your decision" />}
+                  <span>其他</span>
+                  {a.choice === 'other' && <input className="kt-gate-other" aria-label={`決策 ${q.id}：其他答案`} value={a.text} maxLength={300} onChange={(e) => answer(q.id, { text: e.target.value })} placeholder="寫下你的決定" />}
                 </label>
                 {(q.why || differs) && (
                   <span className="kt-dim">
-                    {q.why && `Reason for the recommendation: ${q.why}`}
-                    {differs && <b className="kt-gate-differs">{q.why ? '; ' : ''}Differs from the recommendation ({q.recommend})</b>}
+                    {q.why && `建議理由： ${q.why}`}
+                    {differs && <b className="kt-gate-differs">{q.why ? '; ' : ''}與建議不同（{q.recommend})</b>}
                   </span>
                 )}
               </fieldset>
@@ -804,28 +804,28 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
         </div>
       )}
       {talk.length > 0 && (
-        <ol className="kt-gate-talk" aria-label="Discussion log" data-testid="kt-gate-talk">
+        <ol className="kt-gate-talk" aria-label="討論記錄" data-testid="kt-gate-talk">
           {talk.map((t, i) => (
             <li key={i} className={t.who === 'person' ? 'is-person' : 'is-agent'}>
-              <b>{t.who === 'person' ? 'You' : who || 'It'}</b>
-              <div className="kt-gate-talk-text">{t.who === 'agent' ? <MarkdownRenderer content={t.text} /> : t.text}{t.changed ? <em className="kt-dim">(changed the document)</em> : null}</div>
+              <b>{t.who === 'person' ? '你' : who || '代理'}</b>
+              <div className="kt-gate-talk-text">{t.who === 'agent' ? <MarkdownRenderer content={t.text} /> : t.text}{t.changed ? <em className="kt-dim">（已修改文件）</em> : null}</div>
             </li>
           ))}
         </ol>
       )}
       {report !== undefined && !discuss && (
         <div className="kt-gate-report">
-          <b>{overrule ? 'The review still says changes are needed: ' : 'Review verdict: '}</b>
-          {report || '(no verdict)'}
+          <b>{overrule ? '審查仍要求修改： ' : '審查結論： '}</b>
+          {report || '（尚無結論）'}
           {onReport && (
             <button type="button" className="kt-btn" onClick={onReport}>
-              View the full review report
+              查看完整審查報告
             </button>
           )}
         </div>
       )}
       {split && split.length > 0 && !discuss && (
-        <ul className="kt-gate-split" aria-label="Work split proposal">
+        <ul className="kt-gate-split" aria-label="分工提案">
           {split.map((m) => (
             <li key={m.key}>
               <RoleIcon role={m.icon || m.key} size={14} /> <b>{m.title}</b> {m.assignment}
@@ -834,51 +834,51 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
         </ul>
       )}
       {skips && skips.length > 0 && !discuss && (
-        <ul className="kt-gate-split is-out" aria-label="Members left out of this run" data-testid="kt-gate-skips">
+        <ul className="kt-gate-split is-out" aria-label="本輪不參與的成員" data-testid="kt-gate-skips">
           {skips.map((m) => (
             <li key={m.key}>
-              <RoleIcon role={m.key} size={14} /> <b>{m.title}</b> left out this time: {m.why}
+              <RoleIcon role={m.key} size={14} /> <b>{m.title}</b> 本輪不參與： {m.why}
             </li>
           ))}
-          <li className="kt-dim">After approval they sit this run out and the checks that belong to them do not run; to keep them, send back and say who.</li>
+          <li className="kt-dim">核准後，這些成員和他們負責的檢查都會略過。若要保留，請退回並指名要留下誰。</li>
         </ul>
       )}
       {approve && pick && delivery && (
         <fieldset className="kt-gate-delivery" data-testid="kt-gate-delivery">
-          <legend title="After sign-off these tags count on the CTO view">Delivery tag{delivery.why ? ` (proposed: ${delivery.why})` : ''}</legend>
-          <input aria-label="Delivery name" value={pick.name} maxLength={20} onChange={(e) => setPick({ ...pick, name: e.target.value })} />
-          <select aria-label="Type" value={pick.kind} onChange={(e) => setPick({ ...pick, kind: e.target.value as Delivery['kind'] })}>
+          <legend title="簽核後會在 CTO 檢視中統計這些標籤。">交付標籤{delivery.why ? `（建議：${delivery.why}）` : ''}</legend>
+          <input aria-label="交付名稱" value={pick.name} maxLength={20} onChange={(e) => setPick({ ...pick, name: e.target.value })} />
+          <select aria-label="類型" value={pick.kind} onChange={(e) => setPick({ ...pick, kind: e.target.value as Delivery['kind'] })}>
             {DELIVERY_KINDS.map((k) => <option key={k} value={k}>{deliveryLabel(k)}</option>)}
           </select>
-          <select aria-label="Size" value={pick.size} onChange={(e) => setPick({ ...pick, size: e.target.value as Delivery['size'] })}>
+          <select aria-label="規模" value={pick.size} onChange={(e) => setPick({ ...pick, size: e.target.value as Delivery['size'] })}>
             {DELIVERY_SIZES.map((k) => <option key={k} value={k}>{deliveryLabel(k)}</option>)}
           </select>
-          <select aria-label="Business line" value={pick.line} onChange={(e) => setPick({ ...pick, line: e.target.value as Delivery['line'] })}>
+          <select aria-label="業務線" value={pick.line} onChange={(e) => setPick({ ...pick, line: e.target.value as Delivery['line'] })}>
             {DELIVERY_LINES.map((k) => <option key={k} value={k}>{deliveryLabel(k)}</option>)}
           </select>
         </fieldset>
       )}
       {back && (
         <fieldset className="kt-gate-delivery kt-gate-risk" data-testid="kt-gate-risk">
-          <legend title="Counts toward 'More stable' on the CTO view and the sign-off sheet">Risk stopped (optional)</legend>
-          <input aria-label="Risk stopped" className="kt-gate-what" value={risk.what} maxLength={60} onChange={(e) => setRisk({ ...risk, what: e.target.value })} placeholder="For example: price-adjustment refunds above the approval limit" />
+          <legend title="納入 CTO 檢視的「更穩定」，也會記在簽核單。">攔下的風險（選填）</legend>
+          <input aria-label="攔下的風險" className="kt-gate-what" value={risk.what} maxLength={60} onChange={(e) => setRisk({ ...risk, what: e.target.value })} placeholder="例如：補差價退款超過核准上限" />
           <label>
-            Amount <input aria-label="Amount (USD thousands)" className="kt-gate-amount" type="number" min={0} step={0.1} value={risk.k} onChange={(e) => setRisk({ ...risk, k: e.target.value })} placeholder="Optional" /> × 1,000 USD
+            金額 <input aria-label="金額（千美元）" className="kt-gate-amount" type="number" min={0} step={0.1} value={risk.k} onChange={(e) => setRisk({ ...risk, k: e.target.value })} placeholder="選填" /> × 1,000 美元
           </label>
         </fieldset>
       )}
-      <textarea className="kt-gate-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={discuss ? 'For example: why is B recommended for question 2? What changes if it becomes A?' : overrule && approve ? 'For example: I accept the risk; $39,000 is reserved for price-adjustment refunds, and finance reviews after the campaign' : approve ? 'For example: add one business rule' : 'For example: an acceptance criterion is missing'} autoFocus aria-label={discuss ? 'Discussion' : 'Comment'} />
+      <textarea className="kt-gate-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={discuss ? '例如：第 2 題為什麼建議選 B？改選 A 會有什麼影響？' : overrule && approve ? '例如：我接受風險，預留 39,000 美元補差價，活動結束後由財務審查。' : approve ? '例如：新增一條業務規則' : '例如：少了一項驗收條件'} autoFocus aria-label={discuss ? '討論' : '意見'} />
       <span className="kt-confirm-actions">
         {preset && note !== preset && !discuss && (
           <button type="button" className="kt-btn" onClick={() => { setNote(preset); if (back && presetRisk) setRisk({ what: presetRisk.what, k: presetRisk.amount != null ? String(presetRisk.amount / 1e3) : '' }) }} title={preset}>
-            Fill in the preset comment
+            帶入預設意見
           </button>
         )}
         <button type="button" className={`kt-btn is-solid${approve || discuss ? ' is-primary' : ' is-danger'}`} onClick={confirm} disabled={busy}>
-          {busy ? 'Submitting…' : discuss ? 'Send' : overrule && approve ? 'Confirm overrule and approve' : approve ? 'Confirm approval' : 'Confirm send back'}
+          {busy ? '送出中…' : discuss ? '送出' : overrule && approve ? '確認推翻審查並核准' : approve ? '確認核准' : '確認退回'}
         </button>
         <button type="button" className="kt-btn" onClick={onCancel}>
-          Cancel
+          取消
         </button>
       </span>
       {err && (
@@ -897,55 +897,55 @@ export function GateDialog({ label, who = '', decision, preset, presetRisk, spli
 /** The AI-DLC expert team (team/team-aidlc.json): the official AI-DLC domain experts, left to right by dependency; those in the same column run in parallel. */
 const TEAM_INTRO: Array<{ phase: string; title: string; roles: Array<Array<{ key: string; title: string; does: string }>> }> = [
   {
-    phase: '1 Ideation',
-    title: 'One-line requirement → scope list',
+    phase: '1 構想',
+    title: '一句話需求 → 範圍清單',
     roles: [
       [
-        { key: 'intent', title: 'Intent', does: 'Who it is for, why, what counts as success' },
-        { key: 'feasibility', title: 'Constraints', does: 'Checked against company standards and store requirements' },
+        { key: 'intent', title: '目的', does: '給誰用、為什麼做、如何判斷成功' },
+        { key: 'feasibility', title: '限制', does: '依公司規範與商店要求檢查' },
       ],
-      [{ key: 'scope', title: 'Scope', does: 'Handed to a person for approval' }],
+      [{ key: 'scope', title: '範圍', does: '交由人員核准' }],
     ],
   },
   {
-    phase: '2 Inception',
-    title: 'Read the system, set interfaces, split the work, hand to a person for approval',
+    phase: '2 啟動',
+    title: '了解系統、定義介面、安排分工，再交由人員核准',
     roles: [
-      [{ key: 'architect', title: 'Architect', does: 'Reverse engineering, interfaces, who changes what' }],
-      [{ key: 'designer', title: 'UI design', does: 'Follows the existing style' }],
-      [{ key: 'pm', title: 'Requirements', does: 'Acceptance criteria, summarised and handed to a person for approval' }],
+      [{ key: 'architect', title: '架構', does: '分析既有系統、介面與分工' }],
+      [{ key: 'designer', title: '介面設計', does: '沿用既有樣式' }],
+      [{ key: 'pm', title: '需求', does: '彙整驗收條件後交由人員核准' }],
     ],
   },
   {
-    phase: '3 Construction',
-    title: 'Write the checks first, then the code',
+    phase: '3 建置',
+    title: '先寫檢查，再寫程式碼',
     roles: [
       [
-        { key: 'compliance', title: 'Compliance & security', does: 'Standards → checks, red first' },
-        { key: 'tester', title: 'Testing', does: 'Guardrail: do not break existing behaviour' },
+        { key: 'compliance', title: '合規與安全', does: '把規範轉成檢查，先確認檢查會失敗' },
+        { key: 'tester', title: '測試', does: '保護現有功能' },
       ],
       [
-        { key: 'backend', title: 'Backend', does: '' },
-        { key: 'frontend', title: 'Web', does: '' },
+        { key: 'backend', title: '後端', does: '' },
+        { key: 'frontend', title: '網頁', does: '' },
         { key: 'mobile', title: 'Android', does: '' },
-        { key: 'ops', title: 'Operations', does: '' },
+        { key: 'ops', title: '營運', does: '' },
       ],
     ],
   },
-  { phase: '✓ Review gate', title: 'Independent and read only; sends back if changes are needed', roles: [[{ key: 'reviewer', title: 'Review', does: 'Sends back at most two rounds, then hands to a person' }]] },
+  { phase: '✓ 審查關卡', title: '獨立、唯讀的審查，有需修改之處就退回', roles: [[{ key: 'reviewer', title: '審查', does: '最多退回兩輪，再交由人員處理' }]] },
 ]
 
 export function EmptyStart({ onStart, preview, models }: { onStart: StartFn; preview?: PreviewFn; models?: ModelsFn }) {
   return (
-    <section className="kt-empty" data-testid="kt-empty" aria-label="No runs yet">
+    <section className="kt-empty" data-testid="kt-empty" aria-label="尚無執行項目">
       <div className="kt-empty-hero">
-        <h2>Building keeps getting cheaper; good products are still scarce</h2>
+        <h2>開發成本持續下降，好產品依然稀少</h2>
         <p>
-          AI can turn a good idea into something demonstrable in a few days; the hard part is getting it into use across a whole company, listed in a store, and within the company's own standards. This agent team starts from a one-line requirement and follows the AWS AI-DLC flow: Ideation, Inception, Construction, Review gate. The orchestrator first picks the team from the keywords in the requirement (the same rule AI-DLC uses to pick a scope). Each role is a domain expert defined by AI-DLC, runs on Kiro Crew as its own session or sub-agent, and carries only the context it needs. The orchestrator is a deterministic program: it schedules, dispatches, merges, runs checks and sends work back according to the team configuration, and does not rely on the model to behave. A person approves the scope, machines judge the checks, and an independent review releases the delivery.
+          AI 可以在幾天內把好點子做成能展示的成果。要讓整間公司用得上、能上架，還符合公司規範，才是真正的挑戰。這個代理團隊從一句話需求開始，依循 AWS AI-DLC 的構想、啟動、建置與審查關卡。系統先依需求關鍵字挑選團隊，沿用 AI-DLC 選定範圍的方式。各角色都是 AI-DLC 定義的領域專家，在 Kiro Crew 中以個別工作階段或子代理運作，只接收必要的背景資訊。統籌程式依團隊設定排程、派工、合併、執行檢查及退回工作。人員核准範圍，程式判定檢查結果，交付則須經獨立審查。
         </p>
-        <p className="kt-empty-punch">A good product is not generated in one go; it is accepted gate by gate.</p>
+        <p className="kt-empty-punch">產品須逐關驗收，才能順利交付。</p>
       </div>
-      <ol className="kt-team-intro is-phased" aria-label="Team, by AI-DLC phase from left to right">
+      <ol className="kt-team-intro is-phased" aria-label="從左至右依 AI-DLC 階段排列的團隊">
         {TEAM_INTRO.map((ph) => (
           <li key={ph.phase} className="kt-intro-phase">
             <div className="kt-intro-phase-head">
@@ -955,13 +955,13 @@ export function EmptyStart({ onStart, preview, models }: { onStart: StartFn; pre
             <div className="kt-intro-phase-body">
               {ph.roles.map((stage, i) => (
                 <div key={i} className="kt-intro-stage">
-                  {stage.length > 1 && <span className="kt-intro-par">Parallel ×{stage.length}</span>}
+                  {stage.length > 1 && <span className="kt-intro-par">平行 ×{stage.length}</span>}
                   {stage.map((r) => (
                     <div key={r.key} className="kt-intro-role">
                       <RoleIcon role={r.key} size={26} className="kt-intro-emoji" />
                       <span className="kt-intro-name">
                         <b>{r.title}</b>
-                        <small className="kt-intro-agent">agent</small>
+                        <small className="kt-intro-agent">代理</small>
                       </span>
                       <span className="kt-intro-does">{r.does}</span>
                     </div>
@@ -982,11 +982,11 @@ export function EmptyStart({ onStart, preview, models }: { onStart: StartFn; pre
 // ---------------------------------------------------------------------------------------------
 
 const EXPERT_STATE = {
-  busy: { label: 'Working', hint: 'Its agent is working' },
-  used: { label: 'Called', hint: 'The orchestrator has already given it work' },
-  team: { label: 'Standing by', hint: 'This team has tasks for it; its turn has not come yet' },
-  none: { label: 'Not involved', hint: 'This team has no task for it, so it will not be activated this run' },
-  absent: { label: 'Not on Crew', hint: 'This team needs it, but this member is not under Crew Agents yet: add it from the template on the Agents page (until then the template of the same name stands in)' },
+  busy: { label: '執行中', hint: '這個角色的代理正在工作' },
+  used: { label: '已派工', hint: '系統已將任務交給它' },
+  team: { label: '待命', hint: '這個角色有任務，還沒輪到它' },
+  none: { label: '未參與', hint: '本輪沒有交給這個角色的任務' },
+  absent: { label: '未加入 Crew', hint: '團隊需要此角色。請從 Agents 頁面用同名範本將它加入 Crew Agents。新增前會先用同名範本代替。' },
 } as const
 
 /** All 14 experts AWS AI-DLC defines, in four states: at work, called, on the team but not its turn yet, or not on
@@ -1001,9 +1001,9 @@ export function ExpertStrip({ run }: { run: RunDetail }) {
   // (a company's own copy of an official expert, like luming-architect-agent, is that expert: not an extra)
   const extra = (run.crew_members ?? []).filter((m) => !experts.some((a) => a.key === m) && !officialOf(m) && !run.roles.some((l) => l.member === m))
   return (
-    <section className="kt-experts" aria-label="The 14 official AI-DLC experts" data-testid="kt-experts">
+    <section className="kt-experts" aria-label="14 位 AI-DLC 官方專家" data-testid="kt-experts">
       <span className="kt-experts-title">
-        The 14 official AI-DLC experts{custom + extra.length ? ` + ${custom + extra.length} custom` : ''} · {team.size} used this run
+        14 位 AI-DLC 官方專家{custom + extra.length ? ` + ${custom + extra.length} 位自訂成員` : ''} · 本輪使用 {team.size} 位
       </span>
       <ul className="kt-experts-list">
         {experts.map((a) => {
@@ -1014,19 +1014,19 @@ export function ExpertStrip({ run }: { run: RunDetail }) {
           const n = lanes.length
           const who = lanes.map((l) => l.title).join(', ')
           return (
-            <li key={a.key} className={`kt-expert is-${state}${a.custom ? ' is-custom' : ''}`} data-state={state} title={`${a.name} (${a.key}): ${EXPERT_STATE[state].hint}${who ? `; this run: ${who}` : ''}`}>
+            <li key={a.key} className={`kt-expert is-${state}${a.custom ? ' is-custom' : ''}`} data-state={state} title={`${a.name} (${a.key}): ${EXPERT_STATE[state].hint}${who ? `；本輪： ${who}` : ''}`}>
               <b>
                 {a.name}
                 {n > 1 ? ` ×${n}` : ''}
               </b>
-              <small>{a.custom && state === 'none' ? 'Custom' : EXPERT_STATE[state].label}</small>
+              <small>{a.custom && state === 'none' ? '自訂' : EXPERT_STATE[state].label}</small>
             </li>
           )
         })}
         {extra.map((m) => (
-          <li key={m} className="kt-expert is-none is-custom is-joined" data-state="joined" title={`${m}: joined the team (it is under Crew Agents), but this requirement has no task for it`}>
+          <li key={m} className="kt-expert is-none is-custom is-joined" data-state="joined" title={`${m}：已加入 Crew Agents，本次需求沒有它的任務`}>
             <b>{m.replace(/-agent$/, '')}</b>
-            <small>On Crew</small>
+            <small>已加入 Crew</small>
           </li>
         ))}
       </ul>

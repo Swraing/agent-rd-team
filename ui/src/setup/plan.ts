@@ -56,5 +56,5 @@ export async function runPlan(
 
 /** The line a person reads for the plan so far: "Step 3 of 17: Add Quality". */
 export function progressText(index: number, total: number, step: SetupStep): string {
-  return `Step ${index + 1} of ${total}: ${step.label}`
+  return `步驟 ${index + 1}／${total}：${step.label}`
 }

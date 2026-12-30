@@ -15,7 +15,7 @@ import type { CtoFlow, FlowMark, FlowSegment } from './types'
 
 export type SegKind = 'agent' | 'rework' | 'person'
 export const VS_COLOR: Record<SegKind, string> = { agent: 'var(--vs-agent)', rework: 'var(--vs-rework)', person: 'var(--vs-person)' }
-export const VS_NAME: Record<SegKind, string> = { agent: 'Agent working', rework: 'Rework', person: 'Awaiting approval · sign-off' }
+export const VS_NAME: Record<SegKind, string> = { agent: '代理執行中', rework: '重做', person: '等待核准 · 簽核' }
 export const segKind = (s: FlowSegment): SegKind => (s.who === 'person' ? 'person' : s.label === 'Rework' ? 'rework' : 'agent')
 export const MARK_ICON: Record<FlowMark['kind'], string> = { gate: 'wait', approved: 'approved', bounce: 'bounce', check: 'tester', review: 'reviewer', deployed: 'deploy', signoff: 'sign', merged: 'merge' }
 export const MARK_TONE: Record<FlowMark['kind'], string> = { gate: 'is-wait', approved: 'is-ok', bounce: 'is-back', check: 'is-back', review: 'is-back', deployed: 'is-ok', signoff: 'is-ok', merged: 'is-ok' }
@@ -50,7 +50,7 @@ export function StreamChart({ flow, run, onBoard, hlAt }: { flow: CtoFlow; run: 
   const step = STEPS.find((s) => total / s <= 8) ?? STEPS[STEPS.length - 1]
   const ticks = Array.from({ length: Math.floor(total / step) + 1 }, (_, i) => i * step)
   const icon = (k: string) => flow.team.find((m) => m.key === k)?.icon ?? k
-  const who = (s: FlowSegment) => (s.who === 'person' ? 'Owner' : s.roles.map((k) => flow.titles[k] ?? k).join(', '))
+  const who = (s: FlowSegment) => (s.who === 'person' ? '負責人' : s.roles.map((k) => flow.titles[k] ?? k).join(', '))
   // the moments in rows: one that would sit on top of the one before it goes a row down
   const rows: number[] = []
   const placed = flow.marks.map((m) => {
@@ -64,7 +64,7 @@ export function StreamChart({ flow, run, onBoard, hlAt }: { flow: CtoFlow; run: 
   const hl = segAt(flow.segments, hlAt)
   return (
     <div className="cto-plot cto-vs-plot" ref={ref} style={{ height: H }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Value stream: ${flow.segments.map((s) => `${segLabel(s.label)} ${fmtSec(s.to - s.from)}`).join(', ')}`} data-testid="item-stream">
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`價值流： ${flow.segments.map((s) => `${segLabel(s.label)} ${fmtSec(s.to - s.from)}`).join(', ')}`} data-testid="item-stream">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={BAND - 6} y2={AXIS} stroke="var(--border)" strokeWidth={1} />
@@ -81,7 +81,7 @@ export function StreamChart({ flow, run, onBoard, hlAt }: { flow: CtoFlow; run: 
           const fit = Math.max(0, Math.floor((w + 2) / 22))
           const showChips = chips.slice(0, fit >= chips.length ? chips.length : Math.max(0, fit - 1))
           const more = chips.length - showChips.length
-          const label = s.who === 'person' ? segLabel(s.label).replace('Awaiting approval · ', '') : segLabel(s.label)
+          const label = s.who === 'person' ? segLabel(s.label).replace('等待核准 · ', '') : segLabel(s.label)
           return (
             <g key={`${s.from}-${s.label}`} className={`cto-vs-seg is-${k}${i === hl ? ' is-hl' : ''}`} data-hl={i === hl ? 'true' : undefined}>
               <path d={d} fill={VS_COLOR[k]} />
@@ -100,8 +100,8 @@ export function StreamChart({ flow, run, onBoard, hlAt }: { flow: CtoFlow; run: 
               )}
               <Hit x={x0} y={BAND - 30} w={Math.max(6, w)} h={BH + 72} onTip={setTip} tipY={BAND + BH + 40}
                 when={`${fmtClock(s.from)}–${fmtClock(s.to)} · ${VS_NAME[k]}`}
-                rows={[[fmtSec(s.to - s.from), label, VS_COLOR[k]], [who(s), s.who === 'person' ? 'Who decided' : 'Who did it'], ...(s.decision ? [[decisionLabel(s.decision), 'Verdict'] as [string, string]] : []), ['Click', s.who === 'person' ? 'Go to this gate on the board' : 'Go to this phase on the board']]}
-                onPick={() => onBoard(boardAt(run, s))} label={`${label}, ${fmtSec(s.to - s.from)}: go to this step on the team board`} />
+                rows={[[fmtSec(s.to - s.from), label, VS_COLOR[k]], [who(s), s.who === 'person' ? '決策者' : '執行者'], ...(s.decision ? [[decisionLabel(s.decision), '結論'] as [string, string]] : []), ['操作', s.who === 'person' ? '前往看板上的這道關卡' : '前往看板上的這個階段']]}
+                onPick={() => onBoard(boardAt(run, s))} label={`${label}, ${fmtSec(s.to - s.from)}：前往團隊看板的這個步驟`} />
             </g>
           )
         })}
@@ -110,8 +110,8 @@ export function StreamChart({ flow, run, onBoard, hlAt }: { flow: CtoFlow; run: 
             <line x1={mx} x2={mx} y1={BAND + BH} y2={my - 11} className="cto-vs-tick" />
             <circle cx={mx} cy={my} r={11} />
             <RoleGlyph role={MARK_ICON[m.kind]} cx={mx} cy={my} size={14} />
-            <Hit x={mx - 13} y={my - 13} w={26} h={26} onTip={setTip} tipY={my + 16} when={fmtClock(m.at)} rows={[[word(m.label), ''], ['Click', 'Replay the board to this moment']]}
-              onPick={() => onBoard(markAt(run, m))} label={`${fmtClock(m.at)} ${word(m.label)}: replay the board to this moment`} />
+            <Hit x={mx - 13} y={my - 13} w={26} h={26} onTip={setTip} tipY={my + 16} when={fmtClock(m.at)} rows={[[word(m.label), ''], ['操作', '在看板重播到這個時間點']]}
+              onPick={() => onBoard(markAt(run, m))} label={`${fmtClock(m.at)} ${word(m.label)}：在看板重播到這個時間點`} />
           </g>
         ))}
       </svg>
