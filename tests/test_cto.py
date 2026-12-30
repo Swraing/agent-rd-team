@@ -81,8 +81,8 @@ def test_a_run_from_before_teams_had_defaults_takes_its_team_file_s_by_name(tmp_
 
 @pytest.mark.parametrize("change, says", [
     ({"delivery_defaults": {"kind": "sale"}}, "delivery_defaults.kind"),
-    ({"roles": [{"key": "pm", "gate": "human", "delivery": "../x.json"}]}, "relative path"),
-    ({"roles": [{"key": "pm", "delivery": "d.json"}]}, "human gate"),
+    ({"roles": [{"key": "pm", "gate": "human", "delivery": "../x.json"}]}, "相對路徑"),
+    ({"roles": [{"key": "pm", "delivery": "d.json"}]}, "人工關卡"),
 ])
 def test_a_team_file_with_wrong_delivery_settings_is_refused(change, says):
     team = {"version": 1, "roles": [{"key": "pm"}], **change}
