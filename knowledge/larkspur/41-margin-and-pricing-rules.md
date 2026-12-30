@@ -1,14 +1,14 @@
 ---
-title: Margin and Pricing Rules (Larkspur Outfitters)
+title: 毛利與定價規則 (Larkspur Outfitters)
 tags: [standard, margin, pricing, discount, final price, promotion, store]
 ---
 
-# Margin and Pricing Rules
+# 毛利與定價規則
 
-Written by Finance. Applies to everyday pricing and to every promotion in the official store. Rule IDs are MGN-n.
+由 Finance 撰寫。適用於日常定價與官方商店的每一項促銷。規則 ID 為 MGN-n。
 
-| ID | Rule | Why | Example |
+| ID | 規則 | 原因 | 範例 |
 |---|---|---|---|
-| MGN-1 | The **final price** is regular price × discount, rounded to the nearest dollar. The discount is stored as a percent of the regular price (85 means 15% off) and is a whole number from 50 to 100. | One calculation across the company, so numbers reconcile | $599 at 80 gives $479; $599 at 85 gives $509 (509.15 rounds down) |
-| MGN-2 | **Margin floor**: for each item, the lowest price during the sale must not be below 108% of cost. For an item in spend-and-save, the lowest price is "final price × 90%" (rounded to the nearest dollar), because the most a shopper can save on the cart is 10%; for an item outside spend-and-save it is the final price. | Gear margins are thin and spend-and-save stacked on a discount is where money is lost | Tent: cost $410, floor $442.80. At 80, final $479, lowest $431 (below the floor): the sale cannot launch. At 90, final $539, lowest $485: passes |
-| MGN-3 | The pre-launch check gives the **expected margin rate** of the sale: from the units sold per item in the 30 days before the sale, the margin at regular prices and at final prices (percent, one decimal place). | Whoever approves the sale sees how much margin it gives away | For the submitted plan: 31.3% at regular prices, 17.2% at sale prices; the check shows both numbers |
+| MGN-1 | **最終價格**為正常售價 × 折扣,四捨五入到整數美元。折扣以正常售價的百分比儲存(85 代表打 85 折,即 15% off),且為 50 到 100 的整數。 | 全公司使用同一種算法,數字才能對得上 | $599 套用 80 為 $479;$599 套用 85 為 $509(509.15 捨去) |
+| MGN-2 | **毛利下限**:每個商品在特賣期間的最低價不得低於成本的 108%。參加滿額折扣的商品,最低價為「最終價格 × 90%」(四捨五入到整數美元),因為消費者在購物車上最多能再省 10%;未參加滿額折扣的商品,最低價就是最終價格。 | 裝備毛利很薄,折扣再疊加滿額折扣就是虧錢的地方 | 帳篷:成本 $410,下限 $442.80。折扣 80 時,最終價 $479,最低價 $431(低於下限):特賣不能上線。折扣 90 時,最終價 $539,最低價 $485:通過 |
+| MGN-3 | 上線前檢查會給出該特賣的**預期毛利率**:依特賣前 30 天各商品的銷售數量,計算以正常售價與以最終價格計的毛利(百分比,小數一位)。 | 核准特賣的人能看到這場特賣讓出多少毛利 | 以送出的計畫為例:正常售價為 31.3%,特賣價為 17.2%;檢查會顯示兩個數字 |

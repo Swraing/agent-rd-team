@@ -1,14 +1,14 @@
 ---
-title: Price-Adjustment Guarantee Rules (Larkspur Outfitters)
+title: 價格調整保證規則 (Larkspur Outfitters)
 tags: [standard, price adjustment, refund, promotion, finance, store]
 ---
 
-# Price-Adjustment Guarantee Rules
+# 價格調整保證規則
 
-Written by Finance and Customer Success. Rule IDs are PP-n.
+由 Finance 與 Customer Success 撰寫。規則 ID 為 PP-n。
 
-| ID | Rule | Why | Example |
+| ID | 規則 | 原因 | 範例 |
 |---|---|---|---|
-| PP-1 | An item marked with the **14-day price-adjustment guarantee** (`priceProtect` is true in the product data): a shopper who bought it in the 14 days before the sale starts (the 14 days ending the day before the start, both ends included) on an order that completed (returned orders do not count) and paid more than the sale's final price gets **the difference times the quantity back**. The comparison is the per-item final price; spend-and-save and coupons are not counted. | Earlier shoppers are not punished for buying early; it is the brand's promise | Paid $599, sale final $479, quantity 1: refund $120 |
-| PP-2 | Before launch the check works out the **expected payouts**: how many orders, how much in total. **If the total is more than $20,000 the CFO has to approve the sale before it launches**; with no approval the system cannot launch it. | A price cut also triggers a pile of refunds on earlier orders | Total $23,638: blocked until the CFO approves, or until the discounts change |
-| PP-3 | Payouts go to the original payment method automatically within 7 days after the sale ends; the shopper does not have to ask. | Do not make people chase it | |
+| PP-1 | 標示有 **14 天價格調整保證** 的商品(商品資料中 `priceProtect` 為 true):消費者在特賣開始前 14 天內(14 天止於開始前一天,頭尾都含)購買、訂單已完成(已退貨的訂單不算),且付的價格高於特賣最終價格,可取回**差額乘以數量**。比較以單品最終價格為準;滿額折扣與優惠券不計入。 | 提早購買的消費者不該被懲罰;這是品牌的承諾 | 付了 $599,特賣最終價 $479,數量 1:退款 $120 |
+| PP-2 | 上線前,檢查會算出**預期賠付**:有多少筆訂單、總額多少。**若總額超過 $20,000,特賣上線前必須由 CFO 核准**;沒有核准,系統不能讓它上線。 | 降價也會引發一批對先前訂單的退款 | 總額 $23,638:在 CFO 核准或折扣調整前一律封鎖 |
+| PP-3 | 賠付在特賣結束後 7 天內自動退回原付款方式;消費者不需要提出申請。 | 不要讓人追著討 | |

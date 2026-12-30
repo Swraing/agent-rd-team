@@ -1,17 +1,17 @@
 ---
-title: Company Raffle Rules (Larkspur Outfitters)
+title: 公司抽獎規則 (Larkspur Outfitters)
 tags: [standard, business rules, raffle, company event]
 ---
 
-# Company Raffle Rules
+# 公司抽獎規則
 
-Written by People Operations and run by Facilities, for the annual all-hands event. Rule IDs are RULE-n; code and tests cite the IDs.
+由 People Operations 撰寫、Facilities 執行,用於年度全員大會。規則 ID 為 RULE-n;程式碼與測試會引用這些 ID。
 
-| ID | Rule | Why | Example |
+| ID | 規則 | 原因 | 範例 |
 |---|---|---|---|
-| RULE-1 | Only **active employees** can win. Departed people (`status` = `Departed`) and contractors (`type` = `Contractor`) are not in the draw. | The event budget covers employees only | A contractor with `status: Active, type: Contractor` is excluded |
-| RULE-2 | Each person wins **at most once**. A winner is removed from the pool, so later prizes cannot go to them. | More people win | Someone who won the Third prize cannot also win the Grand prize |
-| RULE-3 | Prizes are drawn in the prize list's order (Third → Second → First → Grand). Each prize must have all its winners before the next one is drawn. | The flow on stage | Drawing the Grand prize while the First prize has 1 of 2 winners fails |
-| RULE-4 | **The server draws**, with a cryptographically secure random source (Node's `crypto.randomInt`), never `Math.random`. The page cannot decide who wins. | Fairness that people can trust | Passes: `crypto.randomInt(pool.length)`. Fails: `Math.floor(Math.random() * pool.length)` |
-| RULE-5 | Every draw is **recorded**: time, prize, winner's employee ID. The record can be exported for Facilities to hand out prizes; phone numbers in the export are masked under PII-1. | Auditable and reconcilable | Passes: `2026-12-04T19:02:11-05:00, Grand prize, LK220116`. Fails: an export column of full phone numbers |
-| RULE-6 | A draw cannot be undone. If a result must be voided (for example the winner is not in the room), a reason is written down and the voided record is kept. | Prevents back-room changes | Deleting a winner row fails; marking it `voided` with a reason passes |
+| RULE-1 | 只有**在職員工**能中獎。已離職者(`status` = `Departed`)與外包人員(`type` = `Contractor`)不在抽獎名單內。 | 活動預算只涵蓋員工 | `status: Active, type: Contractor` 的外包人員被排除 |
+| RULE-2 | 每人**最多中獎一次**。中獎者會從抽獎池移除,後面的獎項不會再給他。 | 讓更多人中獎 | 得到 Third prize 的人不能再得 Grand prize |
+| RULE-3 | 依獎品清單的順序抽獎(Third → Second → First → Grand)。每個獎項要抽滿所有得主,才能抽下一個。 | 舞台上的流程 | First prize 的 2 位得主只抽出 1 位就抽 Grand prize,視為失敗 |
+| RULE-4 | **由伺服器抽獎**,使用密碼學安全的亂數來源(Node 的 `crypto.randomInt`),不可用 `Math.random`。頁面不能決定誰中獎。 | 讓大家信任的公平性 | 通過:`crypto.randomInt(pool.length)`。不通過:`Math.floor(Math.random() * pool.length)` |
+| RULE-5 | 每次抽獎都要**記錄**:時間、獎項、得主員工編號。紀錄可匯出,供 Facilities 發放獎品;匯出檔中的電話號碼依 PII-1 遮蔽。 | 可稽核、可對帳 | 通過:`2026-12-04T19:02:11-05:00, Grand prize, LK220116`。不通過:匯出欄位含完整電話號碼 |
+| RULE-6 | 抽獎結果不能撤銷。若必須作廢某個結果(例如得主不在現場),須寫下理由並保留作廢紀錄。 | 防止私下更動 | 刪除得主列為不通過;標記為 `voided` 並附理由為通過 |
