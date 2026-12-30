@@ -45,7 +45,7 @@ def test_full_run_parallel_stages_merges_bounce_conflict_and_review(tmp_path):
         assert pm_task.startswith(TAG + "pm branch=team/r1006test/pm worktree=")
         assert kw["cwd"].endswith("/wt/pm") and kw["parent_session_key"] == "agent-rd-team:r1006test"
         assert kw["model"] == "claude-opus-5.5" and kw["folder"].endswith(" · r1006test") and kw["title"].endswith(" agent")
-        assert "docs/product/**" in pm_task and "Write the requirement in the README" in pm_task
+        assert "docs/product/**" in pm_task and "把 README 的需求寫入" in pm_task
 
         act(mgr.get(pm_id), {"docs/product/acceptance.md": "AC-1\nAC-6\n"})
         finish(mgr.get(pm_id), "2 acceptance criteria")
@@ -65,7 +65,7 @@ def test_full_run_parallel_stages_merges_bounce_conflict_and_review(tmp_path):
         finish(mgr.by_role("designer"))
         await run.tick()
         assert run.lane("designer")["status"] == "merged"
-        assert any("應用程式已替 UI design 提交 2 個檔案" in e["text"] for e in kinds(run, "committed"))
+        assert any("應用程式已替 介面設計 提交 2 個檔案" in e["text"] for e in kinds(run, "committed"))
         assert tests.calls == 0  # nothing to test yet
 
         act(mgr.by_role("tester"), {"tests/api-signup.test.js": "//\n", "tests/web-render.test.js": "//\n"})
@@ -84,7 +84,7 @@ def test_full_run_parallel_stages_merges_bounce_conflict_and_review(tmp_path):
         await run.tick()  # backend and ops merged, AC-6 red; nobody is sent back while the frontend is not in
         assert run.lane("ops")["status"] == "merged" and run.lane("backend")["status"] == "merged"
         assert tests.calls == 2 and run.s["tests"]["failed"] == 2 and not kinds(run, "bounce")
-        assert [e["text"] for e in kinds(run, "violation")] == ["Frontend 修改了 backend/server.js，超出負責範圍"]  # seen live
+        assert [e["text"] for e in kinds(run, "violation")] == ["前端 修改了 backend/server.js，超出負責範圍"]  # seen live
         lanes = {ln["key"]: ln for ln in check_board(run, mgr)["run"]["roles"]}
         assert lanes["frontend"]["violations"] == ["backend/server.js"] and lanes["frontend"]["files"]
 
@@ -92,7 +92,7 @@ def test_full_run_parallel_stages_merges_bounce_conflict_and_review(tmp_path):
         await run.tick()  # frontend conflicts on backend/server.js: aborted, recorded, sent back
         assert [m["status"] for m in run.s["merges"] if m["role"] == "frontend"] == ["conflict"]
         assert run.s["merges"][-1]["note"] == "backend/server.js"
-        assert kinds(run, "conflict")[0]["text"] == "Frontend 發生合併衝突：backend/server.js"
+        assert kinds(run, "conflict")[0]["text"] == "前端 發生合併衝突：backend/server.js"
         [bounce] = kinds(run, "bounce")
         assert (bounce["from"], bounce["to"]) == ("run", "frontend")
         assert run.lane("frontend")["violations"] == ["backend/server.js"] and len(kinds(run, "violation")) == 1
@@ -107,7 +107,7 @@ def test_full_run_parallel_stages_merges_bounce_conflict_and_review(tmp_path):
         await run.tick()  # frontend merged, every implementation is in: AC-6 goes back into the backend's conversation
         assert run.lane("frontend")["status"] == "merged" and run.s["tests"]["failed"] == 1
         bounce = kinds(run, "bounce")[-1]
-        assert (bounce["from"], bounce["to"], bounce["text"]) == ("tests", "backend", "AC-6 失敗，已退回給 Backend")
+        assert (bounce["from"], bounce["to"], bounce["text"]) == ("tests", "backend", "AC-6 失敗，已退回給 後端")
         assert bounce["data"] == {"cases": ["AC-6"]}
         assert run.lane("backend")["status"] == "fixing" and run.lane("backend")["attempt"] == 2
         conv, backend2_id, fix_task, ckw = mgr.continued[-1]
@@ -281,7 +281,7 @@ def test_refused_spawn_fails_the_lane_and_the_stuck_run(tmp_path):
         await run.tick()
         assert run.lane("pm")["status"] == "failed" and run.s["status"] == "failed"
         assert "cwd is not under any allowed root" in kinds(run, "failed")[0]["text"]
-        assert kinds(run, "run")[-1]["text"].startswith("流程失敗。Product manager 未完成")
+        assert kinds(run, "run")[-1]["text"].startswith("流程失敗。產品經理 未完成")
 
     asyncio.run(go())
 
@@ -327,7 +327,7 @@ def test_live_status_follows_kirocrew_and_tool_events_are_throttled(tmp_path):
         await run.tick()  # within 3 s of the last tool event: not repeated
         clock[0] += 3
         await run.tick()
-        assert [e["text"] for e in kinds(run, "tool")] == ["Product manager: Editing docs/product/acceptance.md", "Product manager: Running: ls"]
+        assert [e["text"] for e in kinds(run, "tool")] == ["產品經理: Editing docs/product/acceptance.md", "產品經理: Running: ls"]
         assert run.lane("pm")["status"] == "running"
 
     asyncio.run(go())

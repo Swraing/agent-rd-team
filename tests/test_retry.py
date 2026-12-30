@@ -44,13 +44,13 @@ def test_retry_gives_failed_roles_another_round_and_the_run_carries_on(tmp_path)
 
         stuck.clear()
         assert await run.retry() == ["tester", "ops"]
-        assert not run.ended and kinds(run, "run")[-1]["text"] == "Retry: Testing, Operations"
+        assert not run.ended and kinds(run, "run")[-1]["text"] == "Retry: 測試, 維運"
         tester = run.lane("tester")
         assert tester["attempt"] == 2 and [a["kind"] for a in tester["attempts"]] == ["work", "work"]
         task = mgr.by_role("tester").task
         assert task.startswith(TAG + "tester ") and task.split("\n", 1)[0].endswith(" attempt=2]")
         assert "This is attempt 2: the last one did not finish (agent stopped" in task
-        assert "Testing，第 2 輪：重新開始" in [e["text"] for e in kinds(run, "spawned")]
+        assert "測試，第 2 輪：重新開始" in [e["text"] for e in kinds(run, "spawned")]
         await drive(run, mgr, behave)
         assert run.s["status"] == "done" and run.s["tests"]["failed"] == 0
         assert all(run.lane(k)["status"] in ("merged", "done") for k in run.order)
