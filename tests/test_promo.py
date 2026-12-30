@@ -164,7 +164,7 @@ def test_the_split_the_product_role_proposes_becomes_the_assignments_and_the_tas
     assert state["plan"] == {"backend1": "Price engine: reference price, margin", "frontend1": "Campaign page"}
     assert run.assignment("backend1") == "Price engine: reference price, margin"
     assert run.assignment("motion") == next(r for r in t["roles"] if r["key"] == "motion")["assignment"]
-    assert run.events[-1][0] == "plan" and "Backend developer #1 · Price engine" in run.events[-1][1]
+    assert run.events[-1][0] == "plan" and "後端開發 #1 · Price engine" in run.events[-1][1]
 
 
 def test_a_finished_run_shows_the_team_as_it_was_when_it_ended_and_a_live_one_the_team_now(tmp_path):

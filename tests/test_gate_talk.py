@@ -192,7 +192,7 @@ def test_the_aidlc_team_has_a_gate_at_the_end_of_inception():
     t = team_mod.load_team(Path(mod("constants").APP_ROOT) / "team" / "team-aidlc.json")
     roles = {r["key"]: r for r in t["roles"]}
     gates = [(k, r["gate_label"]) for k, r in roles.items() if r.get("gate") == "human"]
-    assert gates == [("scope", "Scope"), ("pm", "Build start"), ("reviewer", "Release"), ("knowledge", "Lessons")]
+    assert gates == [("scope", "範圍"), ("pm", "開始建置"), ("reviewer", "發佈"), ("knowledge", "經驗回顧")]
     assert roles["knowledge"]["remember"] is True and roles["knowledge"]["depends_on"] == ["ops"]  # the last step: after deploy
     assert set(roles["pm"]["depends_on"]) == {"architect", "designer"}  # it sums up the whole stage
     after = {k for k, r in roles.items() if r.get("phase") == "construction"}

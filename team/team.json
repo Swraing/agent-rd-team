@@ -8,7 +8,7 @@
   "roles": [
     {
       "key": "pm",
-      "title": "Product manager",
+      "title": "產品經理",
       "emoji": "🧭",
       "depends_on": [],
       "writable": [
@@ -17,11 +17,11 @@
       "outputs": [
         "docs/product/acceptance.md"
       ],
-      "brief": "Write the requirement in the README as numbered acceptance criteria AC-1, AC-2, ..., one sentence each and testable, into docs/product/acceptance.md."
+      "brief": "把 README 的需求寫入 docs/product/acceptance.md，列成可測試的驗收條件 AC-1、AC-2、……，每項一句。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "architect",
-      "title": "Architect",
+      "title": "架構設計",
       "emoji": "🏛️",
       "depends_on": [
         "pm"
@@ -34,11 +34,11 @@
         "contracts/api.md",
         "docs/architecture/layout.md"
       ],
-      "brief": "From the acceptance criteria, define the HTTP API contract (paths, requests, responses, error codes) in contracts/api.md, and the file layout of the backend, frontend, tests and ops in docs/architecture/layout.md."
+      "brief": "依驗收條件，在 contracts/api.md 定義 HTTP API 契約（路徑、請求、回應、錯誤碼），並在 docs/architecture/layout.md 描述後端、前端、測試及維運的檔案配置。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "designer",
-      "title": "UI design",
+      "title": "介面設計",
       "emoji": "🎨",
       "depends_on": [
         "pm"
@@ -51,11 +51,11 @@
         "docs/design/pages.md",
         "frontend/styles/main.css"
       ],
-      "brief": "Design the structure and interaction of the home page, event detail page, sign-up form and list page in docs/design/pages.md; write a ready-to-use frontend/styles/main.css that also works well on a phone."
+      "brief": "在 docs/design/pages.md 設計首頁、活動詳情頁、報名表單及清單頁的結構和操作方式。撰寫可直接使用且適合手機的 frontend/styles/main.css。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "tester",
-      "title": "Testing",
+      "title": "測試",
       "emoji": "🧪",
       "depends_on": [
         "architect"
@@ -66,11 +66,11 @@
       "outputs": [
         "tests/"
       ],
-      "brief": "Write tests from the acceptance criteria and the API contract, with node --test and zero dependencies. Put API tests in tests/api-*.test.js and page tests in tests/web-*.test.js (page tests read the files under frontend/ or call the frontend's pure functions; no browser), and project-level checks (npm scripts, ops/start.sh, Dockerfile: anything you can judge without starting the service) in tests/ops-*.test.js. The file name decides who a failing test is sent back to. Start each test name with the acceptance criterion's number, for example `AC-3: a full event cannot be joined`. API tests start backend/server.js themselves on a random port. The implementation is not written yet, so the tests should be red now; that is correct."
+      "brief": "依驗收條件和 API 契約，用 node --test 撰寫零相依套件的測試。API 測試放在 tests/api-*.test.js，頁面測試放在 tests/web-*.test.js（讀取 frontend/ 的檔案或呼叫前端純函式，無需瀏覽器），專案層級檢查放在 tests/ops-*.test.js（npm 指令稿、ops/start.sh、Dockerfile 等無需啟動服務即可判定的項目）。檔名決定失敗時退回給哪個角色。每個測試名稱開頭加上驗收條件編號，例如 `AC-3: 名額已滿的活動無法報名`。各 API 測試自行用隨機連接埠啟動 backend/server.js。功能尚未實作，此時測試失敗是預期結果。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "backend",
-      "title": "Backend",
+      "title": "後端",
       "emoji": "⚙️",
       "depends_on": [
         "architect",
@@ -82,11 +82,11 @@
       "outputs": [
         "backend/server.js"
       ],
-      "brief": "Implement the backend as contracts/api.md says: the entry point is backend/server.js, which also serves frontend/ as static files; zero dependencies, data in memory. Make the API tests in tests/ pass."
+      "brief": "依 contracts/api.md 實作後端。進入點是 backend/server.js，並由它提供 frontend/ 靜態檔案。資料存於記憶體，無需相依套件。確認 tests/ 裡的 API 測試都通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "frontend",
-      "title": "Frontend",
+      "title": "前端",
       "emoji": "🖥️",
       "depends_on": [
         "architect",
@@ -99,11 +99,11 @@
       "outputs": [
         "frontend/index.html"
       ],
-      "brief": "Write the frontend pages as docs/design/pages.md and contracts/api.md say, getting data only through the HTTP API; use frontend/styles/main.css. A failed sign-up must show the reason."
+      "brief": "依 docs/design/pages.md 和 contracts/api.md 撰寫前端頁面，資料一律透過 HTTP API 取得。使用 frontend/styles/main.css，報名失敗時須顯示原因。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "ops",
-      "title": "Operations",
+      "title": "維運",
       "emoji": "🚀",
       "depends_on": [
         "architect"
@@ -118,11 +118,11 @@
         "ops/start.sh",
         "Dockerfile"
       ],
-      "brief": "Write ops/start.sh (check the Node version, start the service, health check), a Dockerfile and a .dockerignore; the scripts in the root package.json are yours too: make sure `npm start` starts the service and `npm test` runs all the tests. Do not change other roles' directories."
+      "brief": "撰寫 ops/start.sh（檢查 Node 版本、啟動服務、健康檢查）、Dockerfile 和 .dockerignore。根目錄 package.json 的指令稿也由你負責。確認 `npm start` 能啟動服務，`npm test` 能執行所有測試。請勿更動其他角色的目錄。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "reviewer",
-      "title": "Review",
+      "title": "審查",
       "emoji": "🔍",
       "depends_on": [
         "backend",
@@ -131,7 +131,7 @@
       ],
       "writable": [],
       "outputs": [],
-      "brief": "Read-only: change no files. Look at the whole change of the run branch against the requirement commit and check it against docs/product/acceptance.md item by item: anything missing, any obvious defect, any change in another role's directory. On the first line of your last reply write `DONE: ready to deliver` or `DONE: changes needed`; if changes are needed, list each one and name the role it belongs to on a line such as `Send back: Backend`."
+      "brief": "僅供讀取，不得變更檔案。將執行分支的整體變更與需求提交比較，逐項依 docs/product/acceptance.md 檢查是否有遺漏、明顯缺陷，或改到其他角色的目錄。最後一則回覆的第一行填 `DONE: ready to deliver` 或 `DONE: changes needed`。如須修改，逐項列出並用 `Send back: backend` 這類格式標示負責角色。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     }
   ],
   "defaults": {
