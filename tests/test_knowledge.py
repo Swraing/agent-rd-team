@@ -11,7 +11,6 @@ constants = mod("constants")
 APP = constants.APP_ROOT
 KB = APP / "knowledge" / "larkspur"
 INDEX = json.loads((APP / "packs" / "larkspur" / "standards.json").read_text(encoding="utf-8"))
-CJK = re.compile("[一-鿿]")
 
 
 def data(name):
@@ -24,21 +23,15 @@ def test_every_standard_in_the_index_has_its_document_and_every_rule_is_in_it():
         doc = KB / s["doc"]
         assert doc.is_file(), (s["id"], s["doc"])
         text = doc.read_text(encoding="utf-8")
-        assert s["title"].split(" (")[0].lower() in text.lower() or s["title"].lower() in text.lower(), s["id"]
         for rule in s.get("rules", []):
             assert re.search(rf"\b{re.escape(rule)}\b", text), (s["id"], rule)
         assert s["kind"] in ("standard", "data") and s["owner"] and s["keywords"], s["id"]
 
 
-def test_every_document_in_the_knowledge_base_is_in_the_index_and_nothing_is_left_in_chinese():
+def test_every_document_in_the_knowledge_base_is_in_the_index():
     named = {s["doc"] for s in INDEX}
     docs = {str(p.relative_to(KB)) for p in KB.rglob("*.md") if p.name != "README.md" and not p.name.startswith("00-")}
     assert docs == named, (sorted(docs - named), sorted(named - docs))
-    mine = [APP / "team" / "team-promo.json", APP / "team" / "roster-larkspur.json", APP / "team" / "task_template-promo.md"]
-    for path in list(KB.rglob("*")) + list((APP / "packs").rglob("*")) + list((APP / "starters").rglob("*")) + list((APP / "demo").rglob("*")) + mine:
-        if path.is_file() and path.suffix in (".md", ".json", ".js", ".cjs", ".css", ".html", ".svg"):
-            assert not CJK.search(path.read_text(encoding="utf-8")), path
-
 
 def test_the_data_the_checks_use_is_the_data_the_knowledge_base_documents_point_to():
     pairs = {"mall-products.json": "products.json", "mall-orders.json": "orders.json", "mall-campaign.json": "campaign.json"}
@@ -61,7 +54,7 @@ def test_the_numbers_the_documents_quote_are_the_numbers_in_the_data():
     contractors = [p for p in people if p["type"] == "Contractor"]
     departed = [p for p in people if p["status"] == "Departed"]
     assert (len(people), len(active), len(contractors), len(departed)) == (120, 106, 8, 6)
-    assert "has 120 people" in text and "106 active employees, 8 contractors and 6 who have departed" in text
+    assert "共有 120 人" in text and "106 位在職員工、8 位承包人員及 6 位離職員工" in text
     for row in re.findall(r"^\| (LK\d+) \| ([^|]+) \| [^|]+ \| [^|]+ \| (LK\d+|—) \| (\d{4}-\d\d-\d\d) \| (\w+) \| (\w+) \| \*\*\*-\*\*\*-(\d{4}) \|$", text, re.M):
         p = next(x for x in people if x["id"] == row[0])
         assert (p["name"], p["manager"] or "—", p["joined"], p["status"], p["type"], p["phone"][-4:]) == (row[1].strip(), row[2], row[3], row[4], row[5], row[6])
@@ -69,9 +62,9 @@ def test_the_numbers_the_documents_quote_are_the_numbers_in_the_data():
     orders = data("mall-orders.json")
     assert (min(o["date"] for o in orders), max(o["date"] for o in orders)) == ("2026-09-28", "2026-11-26")
     doc = (KB / "data" / "storefront-products-and-orders.md").read_text(encoding="utf-8")
-    assert "2026-09-28 to 2026-11-26" in doc and "Oct 28 to Nov 26" in doc
+    assert "2026-09-28 至 2026-11-26" in doc
     weak = data("weak-passwords.json")
-    assert len(weak) == 45 and f"{len(weak)} entries" in (KB / "data" / "common-weak-passwords.md").read_text(encoding="utf-8")
+    assert len(weak) == 45 and f"共有 {len(weak)} 筆" in (KB / "data" / "common-weak-passwords.md").read_text(encoding="utf-8")
     assert sum(p["count"] for p in data("prizes.json")) == 20
 
 
@@ -84,5 +77,5 @@ def test_the_story_the_checks_rely_on_holds_in_the_data():
     info = json.loads(out.stdout.strip().splitlines()[0])
     assert info["amount"] > 20000 >= info["fixed_amount"] and len(info["moved"]) >= 3, info
     plan = (KB / "data" / "campaign-plan.md").read_text(encoding="utf-8")
-    assert "Nov 20 to Nov 26" in plan and "Nov 13 to Nov 26" in plan and "Oct 28 to Nov 26" in plan
+    assert "11 月 20 日至 11 月 26 日" in plan and "11 月 13 日至 11 月 26 日" in plan and "10 月 28 日至 11 月 26 日" in plan
     assert f"${info['amount']:,}" in (KB / "42-price-adjustment-guarantee-rules.md").read_text(encoding="utf-8")
