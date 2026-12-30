@@ -55,7 +55,7 @@ def test_the_questions_are_answered_one_by_one_and_travel_downstream(tmp_path):
         assert [(a["id"], a["choice"], a["differs"]) for a in picked] == [("1", "A", False), ("2", "A", True)]
         assert run.s["gate_notes"]["scope"] == "No Android"  # the note stays the person's words
         approved = [e["text"] for e in run.events if e["kind"] == "approved"][-1]
-        assert "Decisions: 1 chose A; 2 chose A (differs from the recommendation)" in approved
+        assert "決定：1 chose A; 2 chose A (differs from the recommendation)" in approved
 
         doc = read(Path(run.s["run_wt"]), team_mod.DECISIONS_FILE)  # the decisions are in the run branch
         assert "Decision 2 \"Can the mascot be the support avatar?\": A. Yes (differs from the recommendation)" in doc and "Note: No Android" in doc
