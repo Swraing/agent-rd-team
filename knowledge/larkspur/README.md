@@ -1,40 +1,40 @@
-# The example company's knowledge base: Larkspur Outfitters
+# 範例公司的知識庫:Larkspur Outfitters
 
-Larkspur Outfitters is made up. This folder is what a real company would keep in its knowledge base so an agent team works by the company's own standards instead of by what the model remembers.
+Larkspur Outfitters 是虛構的公司。這個資料夾放的是一家真實公司會放進知識庫的內容,讓代理人團隊依公司自己的標準工作,而不是憑模型的記憶。
 
-## What is here
+## 這裡有什麼
 
-| File | What it is |
+| 檔案 | 內容 |
 |---|---|
-| `00-company-and-products.md` | Who the company is, who owns which standard, where the data is |
-| `10-…` to `42-…` | The standards, one document each. Every rule has an ID (`PRC-1`, `MGN-2`, `PII-1`…), a reason, and an example that passes and one that fails |
-| `data/*.md` | A document for each data set: what it is, which JSON file holds it, what the fields mean |
-| `data/*.json` | The data: store products, orders and campaign plan, the employee directory, raffle prizes, weak passwords |
+| `00-company-and-products.md` | 公司是誰、哪項標準由誰負責、資料在哪裡 |
+| `10-…` 到 `42-…` | 各項標準,每份一個文件。每條規則都有 ID(`PRC-1`、`MGN-2`、`PII-1`…)、理由,以及一個通過和一個不通過的範例 |
+| `data/*.md` | 每個資料集一份文件:它是什麼、哪個 JSON 檔存放它、欄位的意思 |
+| `data/*.json` | 資料本身:商店商品、訂單與活動計畫、員工名錄、抽獎獎品、弱密碼 |
 
-All of it is made up, including every name and phone number (the 555-01xx range is reserved for fiction).
+全部都是虛構的,包括每個姓名與電話號碼(555-01xx 號段保留給虛構用途)。
 
-## How the pieces connect
+## 各部分如何串接
 
 ```
-knowledge/larkspur/*.md   the standards, read by the agents (Kiro Crew knowledge source "Larkspur Outfitters")
-packs/larkspur/standards.json   an index: which standard a requirement touches, by its keywords
-packs/larkspur-promo/tests/enterprise/   the company's checks: code that fails when a rule is broken
-team/team-promo.json   the team file: roles, which standards always apply, where the knowledge is
+knowledge/larkspur/*.md   標準文件,由代理人讀取(Kiro Crew 知識來源 "Larkspur Outfitters")
+packs/larkspur/standards.json   索引:需求依關鍵字會牽涉到哪項標準
+packs/larkspur-promo/tests/enterprise/   公司的檢查:違反規則時會失敗的程式碼
+team/team-promo.json   團隊檔:角色、永遠適用的標準、知識所在位置
 ```
 
-1. A requirement comes in ("Black Friday sale: …"). The app matches its words against `standards.json` and lists the standards and data it touches in every role's task.
-2. Each role looks the originals up in the knowledge source, by title, before it writes anything.
-3. The company's checks run on the merged branch. They are the standards written as tests, so a role that ignored a rule gets a red test that names the rule ID, and the failure goes back to the role that owns it.
-4. At the gates a person decides, and the decision is kept.
+1. 一項需求進來(「黑色星期五特賣:…」)。應用程式將需求中的字詞與 `standards.json` 比對,並在每個角色的任務中列出牽涉到的標準與資料。
+2. 每個角色在動手寫任何東西之前,先依標題到知識來源查閱原文。
+3. 公司的檢查在合併後的分支上執行。它們是寫成測試的標準,所以無視規則的角色會得到一個指名該規則 ID 的紅燈測試,失敗會回到負責該規則的角色。
+4. 在關卡處由人決定,決定會被保留。
 
-## Make it your own
+## 改成你自己的
 
-Replace the files, keep the shape:
+替換檔案,保留結構:
 
-1. **Standards**: write your own documents in `knowledge/<your company>/`. One rule per row, with an ID, why, and an example that passes and one that fails. Examples are what let an agent apply a rule correctly.
-2. **Data**: put the data in `data/*.json`, with a short document beside it saying what each field means and which rule uses it.
-3. **Index**: add each document to `packs/<your company>/standards.json`: `id`, `title`, `kind` (`standard` or `data`), `owner`, `doc`, `rules`, and the `keywords` that make a requirement touch it.
-4. **Checks**: a rule that code can break should have a check in `tests/enterprise/` named for the rule (`prc-line.test.js`). Keep them small and write one that passes on a reference implementation and fails on a wrong one, as `packs/larkspur-promo/_reference/` does.
-5. **Team file**: copy `team/team-promo.json`; change `standards`, `standards_always`, `knowledge` and `keywords`.
+1. **標準**:在 `knowledge/<your company>/` 寫你自己的文件。每條規則一列,含 ID、原因,以及一個通過和一個不通過的範例。範例能讓代理人正確套用規則。
+2. **資料**:把資料放進 `data/*.json`,旁邊附一份簡短文件,說明每個欄位的意思以及哪條規則會用到它。
+3. **索引**:把每份文件加入 `packs/<your company>/standards.json`:`id`、`title`、`kind`(`standard` 或 `data`)、`owner`、`doc`、`rules`,以及讓需求牽涉到它的 `keywords`。
+4. **檢查**:程式碼可能違反的規則,應在 `tests/enterprise/` 有一個以該規則命名的檢查(`prc-line.test.js`)。保持精簡,並寫一個在參考實作上通過、在錯誤實作上失敗的檢查,如 `packs/larkspur-promo/_reference/` 所示。
+5. **團隊檔**:複製 `team/team-promo.json`;修改 `standards`、`standards_always`、`knowledge` 與 `keywords`。
 
-The knowledge folder is installed on the machine at `~/workplace/knowledge/larkspur/` and registered as the Kiro Crew knowledge source named `Larkspur Outfitters`; the data documents name the JSON files there.
+知識資料夾安裝在機器的 `~/workplace/knowledge/larkspur/`,並登錄為名為 `Larkspur Outfitters` 的 Kiro Crew 知識來源;資料文件會指出該處的 JSON 檔。

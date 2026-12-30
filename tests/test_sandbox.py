@@ -86,7 +86,7 @@ def test_the_site_is_not_started_where_there_is_no_sandbox(tmp_path, fake):
     async def go():
         site = site_mod.Site()
         st = await site.start("r1", site_dir(tmp_path))
-        assert st["state"] == "failed" and "not started" in st["error"] and "no sandbox on this host" in st["error"]
+        assert st["state"] == "failed" and "網站未啟動" in st["error"] and "no sandbox on this host" in st["error"]
         assert not site.running
 
     fake.unavailable = True

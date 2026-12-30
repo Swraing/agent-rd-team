@@ -8,12 +8,12 @@ describe('format', () => {
     expect(fmtClock(5)).toBe('0:05')
     expect(fmtClock(1500)).toBe('25:00')
     expect(fmtClock(3723)).toBe('1:02:03')
-    expect(fmtSpan(45)).toBe('45 s')
-    expect(fmtSpan(1400)).toBe('23 min')
-    expect(fmtSpan(3900)).toBe('1 h 5 min')
-    expect(fmtAgo(2)).toBe('just now')
-    expect(fmtAgo(31)).toBe('31s ago')
-    expect(fmtAgo(185)).toBe('3m ago')
+    expect(fmtSpan(45)).toBe('45 秒')
+    expect(fmtSpan(1400)).toBe('23 分鐘')
+    expect(fmtSpan(3900)).toBe('1 小時 5 分鐘')
+    expect(fmtAgo(2)).toBe('剛剛')
+    expect(fmtAgo(31)).toBe('31秒前')
+    expect(fmtAgo(185)).toBe('3分鐘前')
     expect(fmtCredits(null)).toBe('—')
     expect(fmtCredits(66.5)).toBe('66.5')
   })
@@ -22,7 +22,7 @@ describe('format', () => {
     const r = runningBoard().run!
     const s = saving(r)
     expect(s.saved_s).toBe(1400)
-    expect(fmtSpan(s.saved_s)).toBe('23 min')
+    expect(fmtSpan(s.saved_s)).toBe('23 分鐘')
     expect(s.speedup).toBeCloseTo(1.93, 2)
     expect(saving({ wall_s: 100, serial_s: 80 }).saved_s).toBe(0)
   })
@@ -30,16 +30,16 @@ describe('format', () => {
   it('says what a waiting lane waits for: its dependencies not merged yet', () => {
     const r = runningBoard().run!
     const reviewer = r.roles.find((l) => l.key === 'reviewer')!
-    expect(waitingText(reviewer, r.roles)).toBe('Waiting for Backend, Frontend, Operations')
+    expect(waitingText(reviewer, r.roles)).toBe('正在等待 Backend, Frontend, Operations')
     const tester = { depends_on: ['architect'] }
-    expect(waitingText(tester, r.roles)).toBe('Upstream is all merged; starting soon')
+    expect(waitingText(tester, r.roles)).toBe('前置工作都已合併，即將開始')
   })
 
   it('parses a tests event score and clips by rendered width', () => {
     expect(parseScore('Tests 7/12')).toEqual({ passed: 7, total: 12 })
     expect(parseScore('Tests 0/12: the implementation is not written yet, all red')).toEqual({ passed: 0, total: 12 })
     expect(parseScore('no score')).toBeNull()
-    expect(clip('Waiting for Backend, Frontend, Operations', 8)).toMatch(/…$/)
+    expect(clip('正在等待 Backend, Frontend, Operations', 8)).toMatch(/…$/)
     expect(textWidth(clip('Editing frontend/app.js and much more text', 12))).toBeLessThanOrEqual(12)
   })
 })

@@ -95,7 +95,7 @@ export function SetupPanel({ onOpenRun }: Props) {
   const startExample = async () => {
     if (!data) return
     setActionError('')
-    setBusy('Starting the example delivery…')
+    setBusy('正在開始範例交付…')
     try {
       const r = await api.post<{ run: string }>('/api/apps/agent-rd-team/runs', { requirement: data.example.requirement, team: data.example.team })
       if (alive.current && r?.run) onOpenRun?.(r.run)
@@ -108,7 +108,7 @@ export function SetupPanel({ onOpenRun }: Props) {
 
   const showSample = async () => {
     setActionError('')
-    setBusy('Loading the sample delivery…')
+    setBusy('正在載入交付範例…')
     try {
       const r = await api.post<{ run: string }>(`${SETUP_PATH}/sample`, {})
       await load()
@@ -133,8 +133,8 @@ export function SetupPanel({ onOpenRun }: Props) {
     return (
       <section className="kt-setup" data-testid="kt-setup">
         <style>{CSS}</style>
-        <p className="kt-setup-error" role="alert">Could not read the setup state: {loadError}</p>
-        <div className="kt-setup-row"><button type="button" onClick={() => void load()}>Try again</button></div>
+        <p className="kt-setup-error" role="alert">無法讀取設定狀態： {loadError}</p>
+        <div className="kt-setup-row"><button type="button" onClick={() => void load()}>再試一次</button></div>
       </section>
     )
   }
@@ -145,45 +145,44 @@ export function SetupPanel({ onOpenRun }: Props) {
   if (!s.ready) {
     const members = s.members.created ?? 0
     const items: [string, boolean][] = [
-      [`The ${s.workspace.name} workspace`, s.workspace.done === true],
-      [`${s.members.total} team members (${members} added)`, s.members.done === true],
-      [`The company's rules (${s.knowledge.documents} documents) in the knowledge base`, s.knowledge.done === true],
+      [`${s.workspace.name} 工作區`, s.workspace.done === true],
+      [`${s.members.total} 位團隊成員（已新增${members} 位）`, s.members.done === true],
+      [`公司規章（知識庫內有${s.knowledge.documents} 份文件）`, s.knowledge.done === true],
     ]
     return (
       <section className="kt-setup" data-testid="kt-setup">
         <style>{CSS}</style>
-        <h2>Set up the example team</h2>
-        <p>Larkspur Outfitters is a made-up outdoor-gear retailer with its own delivery team and company rules. One button adds them to your Kiro Crew; nothing leaves your machine.</p>
-        <ul aria-label="What the example needs">
+        <h2>設定範例團隊</h2>
+        <p>Larkspur Outfitters 是一家虛構的戶外用品零售商，有自己的交付團隊及公司規章。按一下即可將團隊與規章加入 Kiro Crew，資料全程留在這台裝置。</p>
+        <ul aria-label="範例所需項目">
           {items.map(([label, done]) => (
             <li key={label} className={done ? 'is-done' : ''}><i aria-hidden>{done ? '✓' : '○'}</i>{label}</li>
           ))}
         </ul>
         <div className="kt-setup-row">
-          <button type="button" className="is-primary" disabled={!!busy} onClick={() => void setUp()}>Set up the example team</button>
+          <button type="button" className="is-primary" disabled={!!busy} onClick={() => void setUp()}>設定範例團隊</button>
           {busy && <span role="status">{busy}</span>}
         </div>
         {failure && (
           <p className="kt-setup-error" role="alert">
-            Stopped at “{failure.step.label}”: {failure.message}. Press the button again to continue from there.
+            停在「{failure.step.label}」： {failure.message}。再按一次即可從這裡繼續。
           </p>
         )}
         {s.knowledge.state === 'error' && !failure && (
           <p className="kt-setup-error" role="alert">
-            Kiro Crew could not read the rule documents. Open Knowledge base, then Sources, for the reason (it needs a signed-in Kiro), then press the button again.
+            Kiro Crew 無法讀取規章文件。請前往「Knowledge base → Sources」查看原因。確認已登入 Kiro 後，再按一次按鈕。
           </p>
         )}
         {s.knowledge.registered === true && s.knowledge.items === 0 && s.knowledge.state !== 'error' && !failure && (
           <p data-testid="kt-setup-reading" role="status">
-            The rule documents are with Kiro Crew, but none is read yet. Reading them takes a minute and needs Kiro to be signed in (Settings, then Kiro account).
-            If this stays empty, sign in and press the button again.
+            規章文件已加入 Kiro Crew，尚未讀取。讀取約需一分鐘，並須登入 Kiro（Settings → Kiro account）。如果一直沒有文件，請登入後再按一次按鈕。
           </p>
         )}
-        {s.problems.length > 0 && !failure && <p>Could not read: {s.problems.join('; ')}. The button still works.</p>}
+        {s.problems.length > 0 && !failure && <p>無法讀取： {s.problems.join('; ')}。你仍可按設定按鈕。</p>}
         <details>
-          <summary>What this adds</summary>
+          <summary>新增項目</summary>
           <p>{data.disclosure}</p>
-          <p>Prefer a terminal? Run <code>{data.terminal}</code> in the app's folder.</p>
+          <p>如果使用終端機，請執行 <code>{data.terminal}</code> （請在應用程式資料夾內執行）。</p>
         </details>
       </section>
     )
@@ -192,15 +191,15 @@ export function SetupPanel({ onOpenRun }: Props) {
   return (
     <section className="kt-setup" data-testid="kt-setup">
       <style>{CSS}</style>
-      <h2>The example team is ready</h2>
-      <p>Hand it this requirement and watch it work through Larkspur Outfitters' rules. Each person decides at the gates.</p>
+      <h2>範例團隊已就緒</h2>
+      <p>把這項需求交給團隊，看看它如何依照 Larkspur Outfitters 的規章交付。各關卡都由人員作出決定。</p>
       <blockquote data-testid="kt-setup-requirement">{data.example.requirement}</blockquote>
       <div className="kt-setup-row">
-        <button type="button" className="is-primary" disabled={!!busy || !data.example.requirement} onClick={() => void startExample()}>Start the example delivery</button>
+        <button type="button" className="is-primary" disabled={!!busy || !data.example.requirement} onClick={() => void startExample()}>開始範例交付</button>
         {!s.sample.done && s.sample.id && (
-          <button type="button" disabled={!!busy} onClick={() => void showSample()}>Look at a finished delivery first (no credits)</button>
+          <button type="button" disabled={!!busy} onClick={() => void showSample()}>先看已完成的交付（不扣點數）</button>
         )}
-        <button type="button" className="is-link" onClick={hideForGood}>Hide this</button>
+        <button type="button" className="is-link" onClick={hideForGood}>隱藏此區塊</button>
         {busy && <span role="status">{busy}</span>}
       </div>
       {actionError && <p className="kt-setup-error" role="alert">{actionError}</p>}

@@ -57,37 +57,37 @@ export function TestWall({ tests, roles, focus, onRole, flips }: TestWallProps) 
   for (const c of failing) byOwner.set(c.owner ?? '', (byOwner.get(c.owner ?? '') ?? 0) + 1)
   const green = tests.total > 0 && tests.failed === 0
   return (
-    <section className={`kt-card kt-wall${green ? ' is-green' : ''}`} data-testid="kt-wall" aria-label="Test wall">
+    <section className={`kt-card kt-wall${green ? ' is-green' : ''}`} data-testid="kt-wall" aria-label="測試牆">
       <header className="kt-card-head">
-        <h2>Test wall</h2>
+        <h2>測試牆</h2>
         <span className={`kt-wall-score${green ? ' tone-ok' : tests.failed ? ' tone-bad' : ''}`}>
           {tests.passed}/{tests.total}
         </span>
-        <span className="kt-wall-src" title={`The orchestrator runs this itself on the run branch after every merge: ${tests.command} (it does not trust what the agents report)`}>
-          Issued by the company {tests.cases.filter((c) => c.file.startsWith('tests/enterprise/')).length} · written by the team from the acceptance criteria {tests.cases.filter((c) => !c.file.startsWith('tests/enterprise/')).length}
+        <span className="kt-wall-src" title={`每次合併後都由協調程式在執行分支執行測試： ${tests.command} （以實際測試結果為準）`}>
+          公司提供 {tests.cases.filter((c) => c.file.startsWith('tests/enterprise/')).length} · 團隊依驗收條件撰寫 {tests.cases.filter((c) => !c.file.startsWith('tests/enterprise/')).length}
         </span>
         <TestedAt at={tests.at} />
       </header>
       {tests.history.length > 0 && (
         <div className="kt-spark-row">
-          <span title="One point each time the app runs the tests on the run branch">Passed</span>
+          <span title="應用程式每在執行分支執行一輪測試，就記錄一個資料點">已通過</span>
           <Sparkline history={tests.history} total={tests.total} />
         </div>
       )}
       {tests.cases.length === 0 ? (
-        <p className="kt-dim kt-wall-empty">{tests.at ? 'This test run has no cases' : 'No tests yet: the testing role writes them first (they should all be red at the start), and the app runs them itself after merging'}</p>
+        <p className="kt-dim kt-wall-empty">{tests.at ? '本輪測試沒有案例' : '尚無測試。測試角色會先寫出應當失敗的測試，應用程式在合併後會自行執行。'}</p>
       ) : (
         <div className="kt-wall-grid">
           {groups.map((g, gi) => (
-            <div key={g.ac} className={`kt-ac${g.cases.length > 1 ? ' is-multi' : ''}`} role="group" aria-label={g.ac}>
+            <div key={g.ac} className={`kt-ac${g.cases.length > 1 ? ' is-multi' : ''}`} role="group" aria-label={g.ac === 'Other' ? '其他' : g.ac}>
               {groupLabel(g, groups[gi - 1], multi) && <div className="kt-group-label">{groupLabel(g, groups[gi - 1], multi)}</div>}
-              {g.cases.length > 1 && <div className="kt-ac-label">{g.ac}</div>}
+              {g.cases.length > 1 && <div className="kt-ac-label">{g.ac === 'Other' ? '其他' : g.ac}</div>}
               <div className="kt-ac-cells">
                 {g.cases.map((c, i) => {
                   const owner = c.owner ? byRole.get(c.owner) : undefined
                   const flip = flips[c.id] ?? 0
                   const meta = caseMeta(c.status)
-                  const label = `${c.name}: ${meta.label}${c.message ? `, ${c.message}` : ''}${owner ? ` (owned by ${owner.title})` : ''}`
+                  const label = `${c.name}: ${meta.label}${c.message ? `, ${c.message}` : ''}${owner ? ` （負責人： ${owner.title})` : ''}`
                   return (
                     <button
                       key={c.id}
@@ -132,27 +132,27 @@ export function TestWall({ tests, roles, focus, onRole, flips }: TestWallProps) 
             <span className="kt-mono kt-dim">{current.file}</span>
             {current.owner && byRole.get(current.owner) && (
               <span>
-                <RoleIcon role={byRole.get(current.owner)?.icon || current.owner} size={13} /> Owned by {byRole.get(current.owner)!.title}
+                <RoleIcon role={byRole.get(current.owner)?.icon || current.owner} size={13} /> 負責人 {byRole.get(current.owner)!.title}
               </span>
             )}
-            {current.ms !== null && <span className="kt-dim">{current.ms} ms</span>}
+            {current.ms !== null && <span className="kt-dim">{current.ms} 毫秒</span>}
             {current.message && <span className="kt-fail-msg kt-mono">{current.message}</span>}
           </>
         ) : failing.length ? (
           <span>
-            <strong className="tone-bad">{failing.length} failing</strong>
+            <strong className="tone-bad">{failing.length} 項失敗</strong>
             {[...byOwner.entries()].map(([k, n]) => {
               const l = byRole.get(k)
               return (
                 <span key={k || 'none'} className="kt-inspect-owner">
-                  {l ? <><RoleIcon role={l.icon || l.key} size={13} /> {l.title}</> : 'No owner'} {n}
+                  {l ? <><RoleIcon role={l.icon || l.key} size={13} /> {l.title}</> : '沒有負責人'} {n}
                 </span>
               )
             })}
-            <span className="kt-dim"> · hover or focus a cell to see why it failed</span>
+            <span className="kt-dim"> · 游標移到測試格上，或將焦點移到該格，即可查看失敗原因</span>
           </span>
         ) : (
-          <strong className="tone-ok">All passed ✓</strong>
+          <strong className="tone-ok">全部通過 ✓</strong>
         )}
       </div>
       )}
@@ -162,7 +162,7 @@ export function TestWall({ tests, roles, focus, onRole, flips }: TestWallProps) 
 
 function TestedAt({ at }: { at: number | null }) {
   const now = useServerNow()
-  return <span className="kt-dim kt-wall-at">{at ? `run ${fmtAgo(now - at)}` : 'Not run yet'}</span>
+  return <span className="kt-dim kt-wall-at">{at ? `執行於 ${fmtAgo(now - at)}` : '尚未執行'}</span>
 }
 
 export function Sparkline({ history, total }: { history: Wall['history']; total: number }) {
@@ -180,7 +180,7 @@ export function Sparkline({ history, total }: { history: Wall['history']; total:
   const last = history[history.length - 1]
   const area = `${d} V${H - 5} H${x(history[0].at).toFixed(1)} Z`
   return (
-    <svg className="kt-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Passed over time: ${history.map((h) => h.passed).join(' → ')}`}>
+    <svg className="kt-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`測試通過數變化： ${history.map((h) => h.passed).join(' → ')}`}>
       <line className="kt-spark-total" x1={0} x2={W} y1={y(max)} y2={y(max)} />
       <path className="kt-spark-area" d={area} />
       <path className="kt-spark-line" d={d} />

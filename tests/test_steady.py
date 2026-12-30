@@ -25,7 +25,7 @@ def test_a_risk_is_clean_or_nothing():
     clean = team_mod.clean_risk
     assert clean({"what": "  Price-protection refund above  the 300,000 approval line ", "amount": "206000"}) == {"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0}
     assert clean({"what": "", "amount": None}) is None and clean("206000") is None and clean(None) is None
-    assert clean({"amount": 8000}) == {"what": "Not stated", "amount": 8000.0}
+    assert clean({"amount": 8000}) == {"what": "未填寫", "amount": 8000.0}
     assert clean({"what": "Reading customer phone numbers without permission", "amount": -5}) == {"what": "Reading customer phone numbers without permission", "amount": None}
     assert (team_mod.money(206000), team_mod.money(8000), team_mod.money(None)) == ("$206.0k", "$8,000", "")
 
@@ -46,22 +46,22 @@ def test_a_send_back_keeps_its_risk_and_an_approval_does_not(tmp_path):
     assert not asyncio.run(run.gate("compliance", "revise", "The refund is over the limit", risk=risk))  # sending back without saying to whom is refused…
     assert "risks" not in run.s  # …and notes nothing
 
-    note = "Sent back on the pre-release check.\nSend back: Backend developer #1. Refunds above 300,000 need CFO approval"
+    note = "Sent back on the pre-release check.\nSend back: 後端開發 #1. Refunds above 300,000 need CFO approval"
     assert asyncio.run(run.gate("compliance", "revise", note, risk=risk))
     (r,) = run.s["risks"]
-    assert (r["what"], r["amount"], r["gate"], r["role"], r["at"]) == ("Price-protection refund above the 300,000 approval line", 206000.0, "Release", "compliance", NOW)
+    assert (r["what"], r["amount"], r["gate"], r["role"], r["at"]) == ("Price-protection refund above the 300,000 approval line", 206000.0, "發佈", "compliance", NOW)
     back = [e for e in run.events if e["kind"] == "bounce" and e["from"] == "person"][-1]
-    assert back["data"] == {"risk": {"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "Release"}}
+    assert back["data"] == {"risk": {"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "發佈"}}
 
     board = mod("board").detail(run, mgr=FakeManager(), scrub=str, now=NOW)
-    assert board["risks"] == [{"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "Release", "role": "compliance", "at": NOW}]
-    assert next(x for x in board["roles"] if x["key"] == "compliance")["gate_revise_risk"] == {"what": "Price-adjustment payouts exceed the $20,000 approval line", "amount": 9100.0}
+    assert board["risks"] == [{"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "發佈", "role": "compliance", "at": NOW}]
+    assert next(x for x in board["roles"] if x["key"] == "compliance")["gate_revise_risk"] == {"what": "價差保障補償超過 $20,000 的核准門檻", "amount": 9100.0}
 
 
 def test_the_promotion_team_presets_the_risk_of_sending_its_release_back():
     t = team_mod.load_team(PROMO_TEAM)
     roles = {r["key"]: r for r in t["roles"]}
-    assert team_mod.clean_risk(roles["compliance"]["gate_revise_risk"]) == {"what": "Price-adjustment payouts exceed the $20,000 approval line", "amount": 9100.0}
+    assert team_mod.clean_risk(roles["compliance"]["gate_revise_risk"]) == {"what": "價差保障補償超過 $20,000 的核准門檻", "amount": 9100.0}
     bad = {**t, "roles": [{**r, "gate_revise_risk": {"what": "", "amount": "a lot"}} if r["key"] == "compliance" else r for r in t["roles"]]}
     with pytest.raises(ValueError, match="gate_revise_risk"):
         team_mod.check_team(bad)
@@ -70,7 +70,7 @@ def test_the_promotion_team_presets_the_risk_of_sending_its_release_back():
 def test_a_signed_run_brings_what_it_caught_and_its_risks_to_the_cto_view(tmp_path):
     run = promo_run(tmp_path)
     t0 = run.s["started_at"]
-    run.s["risks"] = [{"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "Release", "role": "compliance", "at": t0 + 600, "note": ""}]
+    run.s["risks"] = [{"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "發佈", "role": "compliance", "at": t0 + 600, "note": ""}]
     run.s.update(status="done", ended_at=t0 + 1020)
     run.s["signoff"] = {"by": "R&D lead", "note": "", "at": t0 + 1100, "tests": "40/40"}
     events = [
@@ -84,5 +84,5 @@ def test_a_signed_run_brings_what_it_caught_and_its_risks_to_the_cto_view(tmp_pa
         "meta": {"today": "2026-10-20", "agentStart": "2026-07-29", "weeks": [], "lines": ["电商"], "peoplePerLine": 12},
         "items": [], "wip": []})["items"] if i["real"]]
     assert item["caught"] == {"person": 1, "review": 0, "checks": 1}  # the person's send-back is not counted as a review too
-    assert item["risks"] == [{"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "Release", "role": "compliance", "at": 600.0}]
+    assert item["risks"] == [{"what": "Price-protection refund above the 300,000 approval line", "amount": 206000.0, "gate": "發佈", "role": "compliance", "at": 600.0}]
     assert cto.flow(run, events, NOW)["risks"] == item["risks"]

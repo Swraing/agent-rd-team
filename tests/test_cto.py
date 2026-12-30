@@ -41,19 +41,19 @@ def test_the_labels_are_the_team_defaults_until_the_planner_proposes_and_a_perso
                                                    "line": "E-commerce", "why": "The official store's sale page"}))
     run._read_delivery("product", rel)
     assert run.delivery() == {"name": "Appliance sale page", "kind": "New feature", "size": "Large", "line": "E-commerce", "why": "The official store's sale page"}
-    assert "Product manager proposed the delivery tag: New feature · Large · E-commerce (Appliance sale page)" in kinds(run, "plan")
+    assert "產品經理 提出的交付標籤：New feature · Large · E-commerce (Appliance sale page)" in kinds(run, "plan")
 
     run.lane("product")["gate"] = "pending"
     assert asyncio.run(run.gate("product", "approve", "Approved.", {"size": "Medium", "kind": "New app", "line": "Alien"}))
     assert run.s["delivery"] == {"name": "Appliance sale page", "kind": "New app", "size": "Medium", "line": "E-commerce", "why": "The official store's sale page"}
-    assert any(t.startswith("A person confirmed the delivery tag: New app · Medium · E-commerce") for t in kinds(run, "plan"))
+    assert any(t.startswith("負責人已確認交付標籤：New app · Medium · E-commerce") for t in kinds(run, "plan"))
 
 
 def test_no_proposal_or_a_wrong_one_keeps_the_defaults(tmp_path):
     run = promo_run(tmp_path)
     run.s["run_wt"] = str(tmp_path)
     run._read_delivery("product", "docs/aidlc/2-inception/delivery.json")
-    assert run.delivery()["kind"] == "New feature" and "proposed no delivery tag" in kinds(run, "plan")[-1]
+    assert run.delivery()["kind"] == "New feature" and "未提交交付標籤" in kinds(run, "plan")[-1]
     (tmp_path / "bad.json").write_text("[1, 2]")
     run._read_delivery("product", "bad.json")
     assert "delivery_proposed" not in run.s
@@ -81,8 +81,8 @@ def test_a_run_from_before_teams_had_defaults_takes_its_team_file_s_by_name(tmp_
 
 @pytest.mark.parametrize("change, says", [
     ({"delivery_defaults": {"kind": "sale"}}, "delivery_defaults.kind"),
-    ({"roles": [{"key": "pm", "gate": "human", "delivery": "../x.json"}]}, "relative path"),
-    ({"roles": [{"key": "pm", "delivery": "d.json"}]}, "human gate"),
+    ({"roles": [{"key": "pm", "gate": "human", "delivery": "../x.json"}]}, "相對路徑"),
+    ({"roles": [{"key": "pm", "delivery": "d.json"}]}, "人工關卡"),
 ])
 def test_a_team_file_with_wrong_delivery_settings_is_refused(change, says):
     team = {"version": 1, "roles": [{"key": "pm"}], **change}
@@ -169,9 +169,9 @@ def test_the_history_moves_to_today_and_a_signed_run_joins_it_as_measured(tmp_pa
                      "reporter": "Operations", "created": date.fromtimestamp(NOW - 3600).isoformat(), "period": "agent",
                      "ship": date.fromtimestamp(NOW - 600).isoformat(), "cyc": round(3000 / 86400, 3), "mins": 17,
                      "signer": "Head of R&D", "real": run.rid, "tests": "37/37", "members": 8,
-                     "decisions": [["Approved Requirements", "One more rule: at most 2 units per person per product."],
-                                   ["Sent back Release", "Refunds above $42k need CFO approval."],
-                                   ["Approved Release", "No further comment"]],
+                     "decisions": [["Approved 需求", "One more rule: at most 2 units per person per product."],
+                                   ["Sent back 發佈", "Refunds above $42k need CFO approval."],
+                                   ["Approved 發佈", "No further comment"]],
                      "pr": delivery.pr_number(run.rid), "defects": [],
                      "caught": {"person": 0, "review": 0, "checks": 0}, "risks": []}]  # these events carry no moments
     assert out["meta"]["realAvgMins"] == 17 and out["wip"] == history()["wip"]
@@ -212,11 +212,11 @@ def test_runs_not_signed_off_are_cards_that_open_the_run(tmp_path):
     cards = {c["real"]: c for c in cto.build(runs, NOW, events_of=lambda r: [], history=history())["wip"] if c.get("real")}
     assert set(cards) == {"r1020gate", "r1020plan", "r1020work", "r1020done"}
     gate = cards["r1020gate"]
-    assert (gate["state"], gate["col"], gate["gate"], gate["role"], gate["hours"]) == ("wait", "Operation", "Release gate", "compliance", 0.5)
-    assert gate["focus"] == "The independent review has its verdict; the owner decides" and gate["live"] and gate["t"] == "Black Friday sale"
+    assert (gate["state"], gate["col"], gate["gate"], gate["role"], gate["hours"]) == ("wait", "Operation", "發佈 gate", "compliance", 0.5)
+    assert gate["focus"] == "獨立審查已有結論，等待負責人決定" and gate["live"] and gate["t"] == "Black Friday sale"
     assert gate["who"] == "Owner"
-    assert (cards["r1020plan"]["col"], cards["r1020plan"]["gate"]) == ("Inception", "Requirements gate")
-    assert "delivery tag" in cards["r1020plan"]["focus"]
+    assert (cards["r1020plan"]["col"], cards["r1020plan"]["gate"]) == ("Inception", "需求 gate")
+    assert "交付標籤" in cards["r1020plan"]["focus"]
     assert (cards["r1020work"]["state"], cards["r1020work"]["col"], cards["r1020work"]["members"]) == ("agent", "Construction", 2)
     assert (cards["r1020done"]["gate"], cards["r1020done"]["col"], cards["r1020done"]["hours"]) == ("Sign-off", "Operation", 2.0)
 
@@ -245,19 +245,19 @@ def test_the_value_stream_of_a_run_says_where_its_time_went_and_what_happened(tm
     run.lane("deploy")["deployed"] = {"url": "http://127.0.0.1:8090/", "at": at(950)}
     f = cto.flow(run, ev, at(1500))  # delivered, not signed yet: it waits for the signature
     got = [(x["from"], x["to"], x["who"], x["col"], x["label"], x["decision"]) for x in f["segments"]]
-    assert got == [(0.0, 50.0, "agent", "Inception", "Inception", None), (50.0, 250.0, "person", "Inception", "Awaiting approval \u00b7 Requirements gate", "Approved"),
-                   (251.0, 500.0, "agent", "Construction", "Construction", None), (500.0, 700.0, "person", "Operation", "Awaiting approval \u00b7 Release gate", "Sent back"),
-                   (701.0, 800.0, "agent", "Construction", "Rework", None), (800.0, 900.0, "person", "Operation", "Awaiting approval \u00b7 Release gate", "Approved"),
+    assert got == [(0.0, 50.0, "agent", "Inception", "Inception", None), (50.0, 250.0, "person", "Inception", "Awaiting approval \u00b7 需求 gate", "Approved"),
+                   (251.0, 500.0, "agent", "Construction", "Construction", None), (500.0, 700.0, "person", "Operation", "Awaiting approval \u00b7 發佈 gate", "Sent back"),
+                   (701.0, 800.0, "agent", "Construction", "Rework", None), (800.0, 900.0, "person", "Operation", "Awaiting approval \u00b7 發佈 gate", "Approved"),
                    (901.0, 960.0, "agent", "Operation", "Operation", None), (960.0, 1500.0, "person", "Operation", "Sign-off", None)]
     assert f["segments"][2]["roles"] == ["backend1", "tester"] and f["segments"][2]["phase"] == "construction"
-    assert [m["key"] for m in f["team"]] == run.order and f["team"][0] == {"key": "product", "title": "Product manager", "icon": run.roles["product"].get("icon") or "product", "skipped": False, "credits": 0}
+    assert [m["key"] for m in f["team"]] == run.order and f["team"][0] == {"key": "product", "title": "產品經理", "icon": run.roles["product"].get("icon") or "product", "skipped": False, "credits": 0}
     assert [m["kind"] for m in f["marks"]] == ["gate", "approved", "gate", "bounce", "check", "gate", "approved", "deployed"]
     assert f["sent_back"] == {"person": 1, "review": 0, "checks": 1} and f["rework"] == 1 and f["gates"] == 3
     assert (f["agent_s"], f["person_s"]) == (457.0, 1040.0) and f["end"] == 960.0
     assert [(d["at"], d["gate"], d["note"]) for d in f["decisions"]] == [
-        (250.0, "Approved Requirements", "One more rule: at most 2 units per person per product."), (700.0, "Sent back Release", "Price-adjustment refunds need CFO approval."),
-        (900.0, "Approved Release", "No further comment")]
-    assert [m["label"] for m in f["marks"]][:3] == ["Requirements gate: awaiting approval", "Approved Requirements", "Release gate: awaiting approval"]
+        (250.0, "Approved 需求", "One more rule: at most 2 units per person per product."), (700.0, "Sent back 發佈", "Price-adjustment refunds need CFO approval."),
+        (900.0, "Approved 發佈", "No further comment")]
+    assert [m["label"] for m in f["marks"]][:3] == ["需求 gate: awaiting approval", "Approved 需求", "發佈 gate: awaiting approval"]
     run.s["signoff"] = {"by": "Head of R&D", "note": "", "at": at(1200), "tests": "37/37", "merged": "abc1234"}
     f = cto.flow(run, ev, at(1500))
     assert f["segments"][-1]["to"] == 1200.0 and f["segments"][-1]["decision"] == "Signed" and f["end"] == 1200.0

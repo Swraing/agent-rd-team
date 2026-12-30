@@ -1,64 +1,71 @@
-# The CTO view's data
+# CTO 檢視的資料
 
-The CTO view and the offline page read one document: `GET /api/apps/agent-rd-team/cto` (`backend/team/cto.py`, `build`). It has three parts. The
-shipped history (`cto/history.json`) supplies the simulated company; the backend moves its dates so that its last day is today, then adds this app's own runs.
+CTO 檢視和離線頁面讀取同一份文件：`GET /api/apps/agent-rd-team/cto`（由 `backend/team/cto.py` 的 `build` 提供）。文件有三部分。
+內附的歷史資料（`cto/history.json`）來自模擬公司。後端將資料的最後一天移到今天，再加入這個應用程式本身的執行紀錄。
 
 ```json
 { "meta": { ... }, "items": [ ... ], "wip": [ ... ] }
 ```
 
-**Everything in the shipped history is generated, not measured.** `scripts/cto_history.py` writes it with a fixed random seed, so it is the same on every run.
-Only an item with a `real` run id is measured.
+**內附的歷史資料全由程式產生。** `scripts/cto_history.py` 使用固定的亂數種子，所以每次產生的資料都相同。
+有 `real` 執行 ID 的項目才有實測資料。
 
-## `meta`: the assumptions
+<a id="meta-the-assumptions"></a>
 
-| Field | Meaning | Shipped value |
+## `meta`：估算前提
+
+| 欄位 | 意義 | 內附值 |
 | --- | --- | --- |
-| `company` | The example company's name | `Larkspur Outfitters` |
-| `today`, `agentStart`, `weeks` | The last day; the first day of the 12 weeks with AI-DLC; 24 week starts (12 before, 12 with) | moved to today |
-| `lines` | The business lines. Items point into this list by index | E-commerce, Mobile app, CRM, Supply chain, Internal systems |
-| `peoplePerLine` | People in each business line. The company has `peoplePerLine × lines` people | 12 (60 in all) |
-| `eq` | Person-days the same work takes people alone, by size S / M / L | 1 / 5 / 30 |
-| `human` | Person-days of people's time per delivery with the agent team, by size | 0.25 / 1 / 7 |
-| `currency`, `dayRate` | What every amount is in; what one person-day costs, fully loaded | USD, 282 |
-| `seatUsdMonth`, `fx`, `months` | The agent seat's price in USD per person per month; `currency` per USD; months in the 12 weeks | 40, 1.0, 3 |
-| `realAvgMins` | A measured run's average time, minutes (filled in by the backend) | |
+| `company` | 範例公司名稱 | `Larkspur Outfitters` |
+| `today`、`agentStart`、`weeks` | 資料最後一天、導入 AI-DLC 後 12 週的第一天、共 24 週各自的第一天（導入前、後各 12 週） | 日期移到今天 |
+| `lines` | 業務線。各項目以索引對應此清單 | E-commerce、Mobile app、CRM、Supply chain、Internal systems |
+| `peoplePerLine` | 每條業務線的人數。全公司共有 `peoplePerLine × lines` 人 | 12（共 60 人） |
+| `eq` | 同等工作全由人員處理時，按規模 S / M / L 所需的人天 | 1 / 5 / 30 |
+| `human` | 與代理團隊合作時，每次交付按規模所需的人工人天 | 0.25 / 1 / 7 |
+| `currency`、`dayRate` | 金額幣別與每人天的完整成本 | USD、282 |
+| `seatUsdMonth`、`fx`、`months` | 代理席次每人每月的美元費用、每美元可換算的 `currency` 金額，以及 12 週所含的月數 | 40、1.0、3 |
+| `realAvgMins` | 實測執行的平均時間（分鐘，由後端填入） | |
 
-## How each number is computed (`ui/src/cto/metrics.ts`)
+<a id="how-each-number-is-computed-uisrcctometricsts"></a>
 
-- **More** = items released in the last 12 weeks ÷ items released in the 12 weeks before, for the same people.
-- **Faster** = delivery cycle (release date − Issue date) of a large delivery, before and now. *Before* is the average cycle of deliveries of the same size in the 12 weeks before AI-DLC.
-- **Cheaper** = cost per person-day of work = (Σ `human` × `dayRate` + seats × `seatUsdMonth` × `months` × `fx`) ÷ Σ `eq`, over the deliveries of the last 12 weeks. *Before* is `dayRate`.
-- **More stable** = defects reported after release per 100 new apps and new features, before and now. A measured run has had no observation time after release and is left out.
-- **Value** (optional): the page estimates nothing until you type a gross margin per item per day: new apps and features × average days earlier × that margin.
+## 各數字的算法（`ui/src/cto/metrics.ts`）
 
-## `items`: deliveries
+- **交付更多** ＝ 同一批人過去 12 週發布的項目數 ÷ 再往前 12 週發布的項目數。
+- **交付更快** ＝ 比較大型交付的週期（發布日減去 Issue 日期）。導入前的數字是導入 AI-DLC 前 12 週同等規模交付的平均週期。
+- **成本更低** ＝ 每人天工作成本。用過去 12 週的交付計算：（Σ `human` × `dayRate` ＋ 席次 × `seatUsdMonth` × `months` × `fx`）÷ Σ `eq`。導入前的數字是 `dayRate`。
+- **交付更穩定** ＝ 比較導入前後，每發布 100 個新應用程式和新功能，在發布後收到的缺陷回報數。實測執行尚無發布後的觀察期，故不列入計算。
+- **價值**（選填）＝ 輸入每個項目每天的毛利後，頁面才會估算。以新應用程式和功能數量 × 平均提前天數 × 每日毛利計算。
 
-| Field | Meaning |
+<a id="items-deliveries"></a>
+
+## `items`：交付項目
+
+| 欄位 | 意義 |
 | --- | --- |
-| `t`, `line`, `kind`, `size` | Name; index into `meta.lines`; `app` / `feat` / `fix`; `S` / `M` / `L` |
-| `period` | `base` (the 12 weeks before AI-DLC) or `agent` |
-| `ship`, `cyc`, `signer` | Release day; days from the Issue to release; who signed it off |
-| `issue`, `reporter`, `created`, `pr` | The Issue (`LK-1234`), who raised it, its day, the PR that took it into main |
-| `defects`, `origin` | A delivery lists the Issues of defects raised after it shipped; a fix points back to what it fixes |
-| `real` | `null` for a simulated delivery, else the run id: **a measured delivery** |
+| `t`、`line`、`kind`、`size` | 名稱、在 `meta.lines` 中的索引、`app` / `feat` / `fix`、`S` / `M` / `L` |
+| `period` | `base`（導入 AI-DLC 前 12 週）或 `agent` |
+| `ship`、`cyc`、`signer` | 發布日、從 Issue 建立到發布的天數、驗收簽核者 |
+| `issue`、`reporter`、`created`、`pr` | Issue（`LK-1234`）、回報人、建立日、合併到 main 的 PR |
+| `defects`、`origin` | 交付項目列出發布後建立的缺陷 Issue。修正項目指向所修正的項目 |
+| `real` | 模擬交付為 `null`。有執行 ID 的項目是**實測交付** |
 
-A measured delivery (a run of this app that a person signed off) also has `mins` (the run's own time), `credits` (Kiro Crew credits used, when known), `agent_s`
-(seconds the agents worked, outside the gates), `tests` (`37/37`), `members`, `decisions` (what people decided at the gates, `["Approved Release", "note"]`), `caught`
-(what was sent back before release: `person`, `review`, `checks`) and `risks`. The *Measured runs against the estimate* panel shows `mins`, `credits`, `tests` and
-`members` as they were measured, and puts the estimate beside them: `eq[size]` person-days for people alone, `human[size]` with the agent team, each at `dayRate`.
-**The estimate is the assumption above, not a measurement.**
+經人工驗收的實測交付也會記錄 `mins`（執行時間）、`credits`（已知的 Kiro Crew 點數用量）、`agent_s`（代理工作秒數，不含等待人工關卡的時間）、`tests`（`37/37`）、`members`、`decisions`（人工關卡的決策，例如 `["Approved Release", "note"]`）、`caught`（發布前退回的來源：`person`、`review`、`checks`）和 `risks`。
+「實測執行與估算比較」面板並列實測的 `mins`、`credits`、`tests` 和 `members`，以及依 `dayRate` 計價的估算：全由人工處理需 `eq[size]` 人天，與代理團隊合作需 `human[size]` 人天。
+**估算採用上述前提，只有面板標為實測的欄位來自量測。**
 
-## `wip`: what is in progress now
+<a id="wip-what-is-in-progress-now"></a>
 
-`state` is `pool` (backlog), `agent` (an agent team is working) or `wait` (waiting at a human gate). `col` is the column: `Backlog`, `Ideation`, `Inception`,
-`Construction` or `Operation`. A waiting card has `gate` (`Release gate`, `Sign-off`, ...), `who`, `hours` waited and `focus` (what the person is to decide). Every run
-of this app that is going, waiting or delivered-but-unsigned is added as a card with `live: true`.
+## `wip`：進行中的工作
 
-## Use your own numbers
+`state` 為 `pool`（待辦）、`agent`（代理團隊處理中）或 `wait`（等候人工關卡）。
+`col` 是欄位名稱：`Backlog`、`Ideation`、`Inception`、`Construction` 或 `Operation`。
+等候中的卡片含有 `gate`（`Release gate`、`Sign-off` 等）、`who`、等待的 `hours`，以及人工要決定的事項 `focus`。
+應用程式會將處理中、等候中或已交付但尚未驗收的執行，都加為標有 `live: true` 的卡片。
 
-1. **Change the assumptions**: edit `meta` in `cto/history.json` (or the `meta` block at the foot of `scripts/cto_history.py` and run it again). Every card, the
-   Assumptions panel and the Method notes read it.
-2. **Replace the simulated history**: write a `cto/history.json` of the same shape from your own tracker. Items without `real` count as before and after; leave `wip` empty
-   if you have no flow data. The page keeps working with no measured run and with none of the optional fields.
-3. **Measure**: run deliveries with the team and sign them off. Each one joins the list as Measured, with its own time and credits, next to the estimate.
+<a id="use-your-own-numbers"></a>
+
+## 使用自己的資料
+
+1. **調整估算前提**。編輯 `cto/history.json` 的 `meta`，或編輯 `scripts/cto_history.py` 末尾的 `meta` 後重跑指令。所有卡片、估算前提面板和計算方式說明都會讀取它。
+2. **替換模擬歷史**。從自己的追蹤系統產生相同格式的 `cto/history.json`。沒有 `real` 的項目按導入前後分開統計。沒有流程資料時，將 `wip` 留空。沒有實測紀錄或選填欄位，頁面仍可使用。
+3. **收集實測資料**。讓團隊執行交付，再進行驗收。每筆交付都會以實測紀錄加入清單，並列自己的時間、點數與估算。

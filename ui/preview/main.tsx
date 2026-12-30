@@ -72,12 +72,12 @@ function cto(): CtoData {
 
 setApiRoutes({
   'GET /api/apps/agent-rd-team/cto': () => cto(),
-  'GET /api/apps/agent-rd-team/cto/offline': () => ({ name: 'CTO-view-offline-preview.html', html: '<p>Preview: the backend makes the offline version</p>' }),
+  'GET /api/apps/agent-rd-team/cto/offline': () => ({ name: 'CTO-view-offline-preview.html', html: '<p>預覽：離線版由後端產生</p>' }),
   'GET /api/apps/agent-rd-team/cto/flow*': (_body, path) => ({ ...ctoFlow(), run: new URL(path, location.origin).searchParams.get('run') ?? 'r1013f04d' }),
   'GET /api/apps/agent-rd-team/board*': (_body, path) => snapshot(new URL(path, location.origin).searchParams.get('run')),
   'POST /api/apps/agent-rd-team/runs': (body) => {
     const requirement = (body as { requirement?: string } | null)?.requirement?.trim()
-    const title = requirement ? requirement.split('\n')[0].slice(0, 24) : 'Event sign-up page'
+    const title = requirement ? requirement.split('\n')[0].slice(0, 24) : '活動報名頁'
     override = shiftTimes(asRun(startedBoard(), 'r1007b', title, 0), Date.now() / 1000 - startedBoard().at)
     return { id: 'r1007b' }
   },
@@ -91,7 +91,7 @@ setApiRoutes({
         for (const l of r.roles) {
           if (['running', 'fixing', 'stalled', 'awaiting_approval', 'queued'].includes(l.status)) {
             l.status = 'failed'
-            if (l.agent) l.agent.error = 'The run was stopped'
+            if (l.agent) l.agent.error = '執行已停止'
           }
         }
         b.runs = b.runs.map((c) => (c.id === r.id ? { ...c, status: 'stopped', ended_at: b.at } : c))
@@ -102,7 +102,7 @@ setApiRoutes({
   },
   'GET /api/apps/agent-rd-team/probe': () => ({
     kirocrew_version: 'preview',
-    subagent_manager: 'SubagentManager (preview: fake data)',
+    subagent_manager: 'SubagentManager（預覽：模擬資料）',
     manager_methods: ['all_agents', 'spawn'],
     agents: [],
     elapsed_ms: 0.4,
@@ -127,23 +127,23 @@ function Bar() {
   }, [])
   return (
     <div className="pv-bar">
-      <b>Board preview</b>
+      <b>看板預覽</b>
       {(Object.keys(FIXTURES) as FixtureName[]).map((f) => (
         <a key={f} href={href({ fixture: f, simulate: null, step: null })} aria-current={!simulate && f === fixture}>
           {f}
         </a>
       ))}
       <a href={href({ simulate: '1', step: null, fixture: null })} aria-current={simulate}>
-        simulate ▶
+        模擬 ▶
       </a>
       {simulate && (
         <span className="pv-step">
-          Step {step + 1}/{steps.length}{frozen === null && step < steps.length - 1 ? ` · one step every ${(STEP_MS / 1000).toFixed(1)} s` : ''}
+          步驟 {step + 1}/{steps.length}{frozen === null && step < steps.length - 1 ? ` · 每步間隔 ${(STEP_MS / 1000).toFixed(1)} 秒` : ''}
         </span>
       )}
-      {simulate && <a href={href({ simulate: '1', step: null })}>Replay</a>}
-      <a href={href({ mode: mode === 'dark' ? 'light' : 'dark' })}>{mode === 'dark' ? 'Switch to light' : 'Switch to dark'}</a>
-      <span>The data is a fixture; the API is the fake in src/test/stubs</span>
+      {simulate && <a href={href({ simulate: '1', step: null })}>重播</a>}
+      <a href={href({ mode: mode === 'dark' ? 'light' : 'dark' })}>{mode === 'dark' ? '切換至淺色' : '切換至深色'}</a>
+      <span>此處使用測試資料。API 由 src/test/stubs 模擬。</span>
     </div>
   )
 }

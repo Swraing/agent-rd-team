@@ -47,12 +47,12 @@ describe('SetupPanel', () => {
       },
     })
     render(<SetupPanel />)
-    expect(await screen.findByRole('heading', { name: 'Set up the example team' })).toBeInTheDocument()
-    expect(screen.getByText(/The larkspur workspace/)).toBeInTheDocument()
-    expect(screen.getByText(/14 team members \(0 added\)/)).toBeInTheDocument()
-    expect(screen.getByText(/The company's rules \(13 documents\)/)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Set up the example team' }))
-    expect(await screen.findByRole('heading', { name: 'The example team is ready' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '設定範例團隊' })).toBeInTheDocument()
+    expect(screen.getByText(/larkspur 工作區/)).toBeInTheDocument()
+    expect(screen.getByText(/14 位團隊成員（已新增0 位）/)).toBeInTheDocument()
+    expect(screen.getByText(/公司規章（知識庫內有13 份文件）/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '設定範例團隊' }))
+    expect(await screen.findByRole('heading', { name: '範例團隊已就緒' })).toBeInTheDocument()
     expect(apiCalls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual([
       '/api/apps/agent-rd-team/setup/templates', '/api/workspaces', '/api/agents'])
     expect(apiCalls.find((c) => c.path === '/api/workspaces')?.body).toEqual({ id: 'workspace' })
@@ -66,9 +66,9 @@ describe('SetupPanel', () => {
     }, [step('knowledge', 'Read the rules', '/api/apps/agent-rd-team/setup/knowledge')])
     setApiRoutes({ [GET]: () => waiting })
     render(<SetupPanel />)
-    expect(await screen.findByRole('heading', { name: 'Set up the example team' })).toBeInTheDocument()
-    expect(screen.getByTestId('kt-setup-reading')).toHaveTextContent(/needs Kiro to be signed in/)
-    expect(screen.queryByRole('heading', { name: 'The example team is ready' })).toBeNull()
+    expect(await screen.findByRole('heading', { name: '設定範例團隊' })).toBeInTheDocument()
+    expect(screen.getByTestId('kt-setup-reading')).toHaveTextContent(/並須登入 Kiro/)
+    expect(screen.queryByRole('heading', { name: '範例團隊已就緒' })).toBeNull()
   })
 
   test('a step that exists already (409) is done, and the next one runs', async () => {
@@ -78,7 +78,7 @@ describe('SetupPanel', () => {
       'POST /api/agents': () => ({ ok: true }),
     })
     render(<SetupPanel />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Set up the example team' }))
+    await userEvent.click(await screen.findByRole('button', { name: '設定範例團隊' }))
     await waitFor(() => expect(apiCalls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/api/workspaces', '/api/agents']))
     expect(screen.queryByRole('alert')).toBeNull()
   })
@@ -91,12 +91,12 @@ describe('SetupPanel', () => {
       'POST /api/agents': () => ({ ok: true }),
     })
     render(<SetupPanel />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Set up the example team' }))
+    await userEvent.click(await screen.findByRole('button', { name: '設定範例團隊' }))
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Stopped at “Create the larkspur workspace”: owner authorization required (403)')
+    expect(alert).toHaveTextContent('停在「Create the larkspur workspace」： owner authorization required (403)')
     expect(apiCalls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/api/workspaces'])  // Add Product was not tried
     fail = false
-    await userEvent.click(screen.getByRole('button', { name: 'Set up the example team' }))
+    await userEvent.click(screen.getByRole('button', { name: '設定範例團隊' }))
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
     expect(apiCalls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/api/workspaces', '/api/workspaces', '/api/agents'])
   })
@@ -104,7 +104,7 @@ describe('SetupPanel', () => {
   test('what the example adds, and the terminal way, are one click away and not in the way', async () => {
     setApiRoutes({ [GET]: () => data({}, [step('workspace', 'Create', '/api/workspaces')]) })
     render(<SetupPanel />)
-    await userEvent.click(await screen.findByText('What this adds'))
+    await userEvent.click(await screen.findByText('新增項目'))
     expect(screen.getByText(/can run shell commands in git worktrees/)).toBeInTheDocument()
     expect(screen.getByText('python3 scripts/setup_plan.py')).toBeInTheDocument()
   })
@@ -114,7 +114,7 @@ describe('SetupPanel', () => {
     setApiRoutes({ [GET]: () => ready(), 'POST /api/apps/agent-rd-team/runs': () => ({ run: 'r1125abcd' }) })
     render(<SetupPanel onOpenRun={(rid) => opened.push(rid)} />)
     expect(await screen.findByTestId('kt-setup-requirement')).toHaveTextContent('Build the Black Friday page')
-    await userEvent.click(screen.getByRole('button', { name: 'Start the example delivery' }))
+    await userEvent.click(screen.getByRole('button', { name: '開始範例交付' }))
     await waitFor(() => expect(opened).toEqual(['r1125abcd']))
     expect(apiCalls.find((c) => c.path === '/api/apps/agent-rd-team/runs')?.body).toEqual({ requirement: 'Build the Black Friday page', team: 'auto' })
   })
@@ -122,7 +122,7 @@ describe('SetupPanel', () => {
   test('a run that cannot start says why on the panel', async () => {
     setApiRoutes({ [GET]: () => ready(), 'POST /api/apps/agent-rd-team/runs': () => { throw apiError(409, 'run_active', 'A run is already going') } })
     render(<SetupPanel />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Start the example delivery' }))
+    await userEvent.click(await screen.findByRole('button', { name: '開始範例交付' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('A run is already going (409)')
   })
 
@@ -131,15 +131,15 @@ describe('SetupPanel', () => {
     let served = ready()
     setApiRoutes({ [GET]: () => served, 'POST /api/apps/agent-rd-team/setup/sample': () => { served = { ...ready(), status: { ...ready().status, sample: { id: 'r1124a2e4', done: true } } }; return { ok: true, run: 'r1124a2e4' } } })
     render(<SetupPanel onOpenRun={(rid) => opened.push(rid)} />)
-    await userEvent.click(await screen.findByRole('button', { name: /Look at a finished delivery first/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /先看已完成的交付/ }))
     await waitFor(() => expect(opened).toEqual(['r1124a2e4']))
-    expect(screen.queryByRole('button', { name: /Look at a finished delivery first/ })).toBeNull()  // loaded once
+    expect(screen.queryByRole('button', { name: /先看已完成的交付/ })).toBeNull()  // loaded once
   })
 
   test('Hide removes a set-up panel for good, but never the set-up that is still to do', async () => {
     setApiRoutes({ [GET]: () => ready() })
     const { unmount } = render(<SetupPanel />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Hide this' }))
+    await userEvent.click(await screen.findByRole('button', { name: '隱藏此區塊' }))
     expect(screen.queryByTestId('kt-setup')).toBeNull()
     unmount()
     render(<SetupPanel />)
@@ -148,7 +148,7 @@ describe('SetupPanel', () => {
     unmount()
     setApiRoutes({ [GET]: () => data({}, [step('workspace', 'Create', '/api/workspaces')]) })
     render(<SetupPanel />)
-    expect(await screen.findByRole('heading', { name: 'Set up the example team' })).toBeInTheDocument()  // hidden only applies once ready
+    expect(await screen.findByRole('heading', { name: '設定範例團隊' })).toBeInTheDocument()  // hidden only applies once ready
   })
 
   test('it stays out of the way where it does not apply: not the owner, or a backend without setup', async () => {
@@ -165,24 +165,24 @@ describe('SetupPanel', () => {
     let fail = true
     setApiRoutes({ [GET]: () => { if (fail) throw apiError(500, 'boom', 'The gateway is not answering'); return ready() } })
     render(<SetupPanel />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read the setup state: The gateway is not answering (500)')
+    expect(await screen.findByRole('alert')).toHaveTextContent('無法讀取設定狀態： The gateway is not answering (500)')
     fail = false
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('heading', { name: 'The example team is ready' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '再試一次' }))
+    expect(await screen.findByRole('heading', { name: '範例團隊已就緒' })).toBeInTheDocument()
   })
 
   test('rules Kiro Crew could not read are said, with where to look, and the button stays', async () => {
     setApiRoutes({ [GET]: () => data({ knowledge: { source: 'Larkspur Outfitters', documents: 13, items: 0, state: 'error', done: false } }, [step('knowledge', 'Read the rules', '/api/apps/agent-rd-team/setup/knowledge')]) })
     render(<SetupPanel />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Kiro Crew could not read the rule documents. Open Knowledge base, then Sources')
-    expect(screen.getByRole('button', { name: 'Set up the example team' })).toBeEnabled()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Kiro Crew 無法讀取規章文件。請前往「Knowledge base → Sources」查看原因。')
+    expect(screen.getByRole('button', { name: '設定範例團隊' })).toBeEnabled()
   })
 
   test('what could not be read is said without stopping the button', async () => {
     setApiRoutes({ [GET]: () => data({ problems: ['workspaces: app_permission_not_approved'] }, [step('workspace', 'Create', '/api/workspaces')]) })
     render(<SetupPanel />)
-    expect(await screen.findByText(/Could not read: workspaces: app_permission_not_approved/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Set up the example team' })).toBeEnabled()
+    expect(await screen.findByText(/無法讀取： workspaces: app_permission_not_approved/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '設定範例團隊' })).toBeEnabled()
     vi.restoreAllMocks()
   })
 })

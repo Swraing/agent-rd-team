@@ -44,65 +44,65 @@ export interface StatusMeta {
 }
 
 export const LANE_META: Record<LaneStatus, StatusMeta> = {
-  waiting: { label: 'Waiting', tone: 'idle', icon: '⏳', hint: 'Upstream is not merged yet, so it cannot start' },
-  queued: { label: 'Queued', tone: 'queue', icon: '⏸', hint: 'Dispatched; KiroCrew has not started it yet' },
-  running: { label: 'Running', tone: 'run', icon: '●', hint: 'The agent is working' },
-  stalled: { label: 'Stalled', tone: 'warn', icon: '⚠', hint: 'KiroCrew marked it as stalled' },
-  awaiting_approval: { label: 'Needs your approval', tone: 'approve', icon: '✋', hint: 'A tool call is waiting for your approval' },
-  done: { label: 'Done · waiting to merge', tone: 'done', icon: '✓', hint: 'The agent is finished; its branch is not merged into the run branch yet' },
-  merged: { label: 'Merged', tone: 'ok', icon: '✔', hint: 'Its branch is merged into the run branch' },
-  fixing: { label: 'Fixing', tone: 'fix', icon: '↻', hint: 'Sent back because tests failed; fixing now' },
-  failed: { label: 'Failed', tone: 'bad', icon: '✕', hint: 'This role failed' },
-  skipped: { label: 'Skipped', tone: 'idle', icon: '–', hint: 'Not in this run: not on Crew, or the approved split leaves it out (the reason is on its card)' },
+  waiting: { label: '等待中', tone: 'idle', icon: '⏳', hint: '前置工作尚未合併，無法開始' },
+  queued: { label: '已排入佇列', tone: 'queue', icon: '⏸', hint: '已派工，Kiro Crew 尚未啟動此角色' },
+  running: { label: '執行中', tone: 'run', icon: '●', hint: '代理正在工作' },
+  stalled: { label: '停滯', tone: 'warn', icon: '⚠', hint: 'Kiro Crew 將它標為停滯' },
+  awaiting_approval: { label: '等待你核准', tone: 'approve', icon: '✋', hint: '有一項工具呼叫等待你核准' },
+  done: { label: '已完成 · 等待合併', tone: 'done', icon: '✓', hint: '代理已完成，分支還未合併至執行分支' },
+  merged: { label: '已合併', tone: 'ok', icon: '✔', hint: '角色的分支已合併至執行分支' },
+  fixing: { label: '修正中', tone: 'fix', icon: '↻', hint: '測試失敗，退回修正中' },
+  failed: { label: '失敗', tone: 'bad', icon: '✕', hint: '此角色執行失敗' },
+  skipped: { label: '已略過', tone: 'idle', icon: '–', hint: '本輪不參與，因尚未加入 Crew 或未列入核准後的分工。請查看角色卡片上的原因。' },
 }
 
 export const RUN_META: Record<RunStatus, { label: string; tone: Tone; active: boolean }> = {
-  starting: { label: 'Starting', tone: 'run', active: true },
-  running: { label: 'In progress', tone: 'run', active: true },
-  fixing: { label: 'Fixing', tone: 'fix', active: true },
-  reviewing: { label: 'In review', tone: 'run', active: true },
-  gating: { label: 'Needs your approval', tone: 'approve', active: true },
-  done: { label: 'Completed', tone: 'ok', active: false },
-  failed: { label: 'Failed', tone: 'bad', active: false },
-  stopped: { label: 'Stopped', tone: 'idle', active: false },
+  starting: { label: '啟動中', tone: 'run', active: true },
+  running: { label: '進行中', tone: 'run', active: true },
+  fixing: { label: '修正中', tone: 'fix', active: true },
+  reviewing: { label: '審查中', tone: 'run', active: true },
+  gating: { label: '等待你核准', tone: 'approve', active: true },
+  done: { label: '已完成', tone: 'ok', active: false },
+  failed: { label: '失敗', tone: 'bad', active: false },
+  stopped: { label: '已停止', tone: 'idle', active: false },
 }
 
 export const EVENT_META: Record<TeamEventKind, { icon: string; label: string; tone: Tone }> = {
-  run: { icon: '🏁', label: 'Run', tone: 'info' },
-  handoff: { icon: '📨', label: 'Handoff', tone: 'handoff' },
-  spawned: { icon: '▶️', label: 'Start', tone: 'run' },
-  tool: { icon: '🔧', label: 'Tool', tone: 'idle' },
-  committed: { icon: '📝', label: 'Commit', tone: 'info' },
-  merged: { icon: '⤵️', label: 'Merge', tone: 'ok' },
-  conflict: { icon: '⚡', label: 'Conflict', tone: 'bad' },
-  tests: { icon: '🧪', label: 'Tests', tone: 'info' },
-  bounce: { icon: '↩️', label: 'Sent back', tone: 'bad' },
-  violation: { icon: '🚫', label: 'Out of bounds', tone: 'bad' },
-  done: { icon: '✅', label: 'Done', tone: 'ok' },
-  failed: { icon: '❌', label: 'Failed', tone: 'bad' },
-  review: { icon: '🔍', label: 'Review', tone: 'info' },
-  ownership: { icon: '🧭', label: 'Assign', tone: 'info' },
-  skipped: { icon: '–', label: 'Skipped', tone: 'idle' },
-  gate: { icon: '✋', label: 'Awaiting approval', tone: 'approve' },
-  approved: { icon: '👍', label: 'Approved', tone: 'ok' },
-  deployed: { icon: '🚀', label: 'Deploy', tone: 'ok' },
-  standards: { icon: '📚', label: 'Matched standards', tone: 'info' },
-  signoff: { icon: '✍️', label: 'Signed off', tone: 'approve' },
-  plan: { icon: '🗂️', label: 'Work split proposal', tone: 'handoff' },
-  member: { icon: '⏸', label: 'Missing member', tone: 'warn' },
-  talk: { icon: '💬', label: 'Discuss', tone: 'approve' },
+  run: { icon: '🏁', label: '執行', tone: 'info' },
+  handoff: { icon: '📨', label: '交接', tone: 'handoff' },
+  spawned: { icon: '▶️', label: '開始', tone: 'run' },
+  tool: { icon: '🔧', label: '工具', tone: 'idle' },
+  committed: { icon: '📝', label: '提交', tone: 'info' },
+  merged: { icon: '⤵️', label: '合併', tone: 'ok' },
+  conflict: { icon: '⚡', label: '衝突', tone: 'bad' },
+  tests: { icon: '🧪', label: '測試', tone: 'info' },
+  bounce: { icon: '↩️', label: '已退回', tone: 'bad' },
+  violation: { icon: '🚫', label: '超出範圍', tone: 'bad' },
+  done: { icon: '✅', label: '已完成', tone: 'ok' },
+  failed: { icon: '❌', label: '失敗', tone: 'bad' },
+  review: { icon: '🔍', label: '審查', tone: 'info' },
+  ownership: { icon: '🧭', label: '分派', tone: 'info' },
+  skipped: { icon: '–', label: '已略過', tone: 'idle' },
+  gate: { icon: '✋', label: '等待核准', tone: 'approve' },
+  approved: { icon: '👍', label: '已核准', tone: 'ok' },
+  deployed: { icon: '🚀', label: '部署', tone: 'ok' },
+  standards: { icon: '📚', label: '符合的規範', tone: 'info' },
+  signoff: { icon: '✍️', label: '已簽核', tone: 'approve' },
+  plan: { icon: '🗂️', label: '分工提案', tone: 'handoff' },
+  member: { icon: '⏸', label: '缺少成員', tone: 'warn' },
+  talk: { icon: '💬', label: '討論', tone: 'approve' },
 }
 
 export const CASE_META: Record<TestCase['status'], { label: string; glyph: string }> = {
-  pass: { label: 'Passed', glyph: '✓' },
-  fail: { label: 'Failed', glyph: '✕' },
-  skip: { label: 'Skipped', glyph: '–' },
+  pass: { label: '通過', glyph: '✓' },
+  fail: { label: '失敗', glyph: '✕' },
+  skip: { label: '已略過', glyph: '–' },
 }
 
 /** The meaning of a lane's status: a role that writes nothing (the reviewer) has nothing to merge, so
  * for it `done` is the end (Done), not Done · waiting to merge. */
 export function laneMeta(lane: Pick<Lane, 'status' | 'writable'>): StatusMeta {
-  if (lane.status === 'done' && lane.writable.length === 0) return { label: 'Done', tone: 'ok', icon: '✔', hint: 'It only reads and writes nothing, so it is finished when it is done' }
+  if (lane.status === 'done' && lane.writable.length === 0) return { label: '已完成', tone: 'ok', icon: '✔', hint: '此角色只讀取資料，做完工作即算完成' }
   // a status this page does not know yet (a newer backend) is shown as is, never a crash
   return LANE_META[lane.status] ?? { label: String(lane.status), tone: 'idle', icon: '•', hint: '' }
 }
@@ -118,21 +118,46 @@ export function runMeta(status: string): { label: string; tone: Tone; active: bo
 /** Nothing more will happen to this lane in this run. */
 export const isFinal = (lane: Pick<Lane, 'status' | 'writable'>) => lane.status === 'merged' || (lane.status === 'done' && lane.writable.length === 0)
 
-/** The delivery tag values (kind, size, business line) and the reporters are English words and are shown as they are. Runs of earlier
+/** The delivery tag values (kind, size, business line) and the reporters are English words are localized for display. Runs of earlier
  * versions stored them in Chinese (written here as \u escapes); those are shown as the English words below. */
 const LEGACY_LABEL: Record<string, string> = JSON.parse(String.raw`{"\u65b0\u5e94\u7528": "New app", "\u65b0\u529f\u80fd": "New feature", "\u4fee\u590d": "Fix", "\u5c0f": "Small", "\u4e2d": "Medium", "\u5927": "Large", "\u7535\u5546": "E-commerce", "\u79fb\u52a8\u5e94\u7528": "Mobile app", "\u5ba2\u6237\u5173\u7cfb\u7ba1\u7406": "CRM", "\u4f9b\u5e94\u94fe": "Supply chain", "\u5185\u90e8\u7cfb\u7edf": "Internal systems", "\u8fd0\u8425\u90e8": "Operations", "\u7528\u6237\u4f53\u9a8c\u7ec4": "UX group", "\u4f1a\u5458\u8fd0\u8425\u90e8": "Membership operations", "\u4f9b\u5e94\u94fe\u7ba1\u7406\u90e8": "Supply chain management", "\u884c\u653f\u90e8": "Administration", "\u4eba\u529b\u8d44\u6e90\u90e8": "HR", "\u5546\u54c1\u90e8": "Merchandising", "\u5e02\u573a\u90e8": "Marketing", "\u5ba2\u670d\u4e2d\u5fc3": "Customer care", "\u7ebf\u4e0a\u76d1\u63a7": "Online monitoring"}`)
 /** Issue kinds the backend sends, as a person reads them (an earlier run's Chinese word is read as the English one). */
 const LEGACY_ISSUE_KIND: Record<string, string> = JSON.parse(String.raw`{"\u9700\u6c42": "Requirement", "\u7f3a\u9677": "Defect"}`)
-export const issueKind = (k: string) => LEGACY_ISSUE_KIND[k] ?? k
-export const deliveryLabel = (v: string) => LEGACY_LABEL[v] ?? v
+const ISSUE_LABEL: Readonly<Record<string, string>> = { Requirement: '需求', Defect: '缺陷' }
+export const issueKind = (k: string) => ISSUE_LABEL[LEGACY_ISSUE_KIND[k] ?? k] ?? k
+const DELIVERY_LABEL: Readonly<Record<string, string>> = {
+  'New app': '新應用程式',
+  'New feature': '新功能',
+  'Fix': '修正',
+  'Small': '小型',
+  'Medium': '中型',
+  'Large': '大型',
+  'E-commerce': '電子商務',
+  'Mobile app': '行動應用程式',
+  'CRM': 'CRM',
+  'Supply chain': '供應鏈',
+  'Internal systems': '內部系統',
+  'Operations': '營運部',
+  'UX group': '使用者體驗組',
+  'Membership operations': '會員營運部',
+  'Supply chain management': '供應鏈管理部',
+  'Administration': '行政部',
+  'HR': '人資部',
+  'Merchandising': '商品部',
+  'Marketing': '行銷部',
+  'Customer care': '客服中心',
+  'Online monitoring': '線上監控',
+}
+export const deliveryValue = (v: string) => LEGACY_LABEL[v] ?? v
+export const deliveryLabel = (v: string) => DELIVERY_LABEL[deliveryValue(v)] ?? v
 
 /** The AI-DLC phases, in order: the team graph's column groups. */
 export const PHASES: ReadonlyArray<{ key: string; n: string; title: string; en: string }> = [
-  { key: 'ideation', n: '1', title: 'Ideation', en: 'Ideation' },
-  { key: 'inception', n: '2', title: 'Inception', en: 'Inception' },
-  { key: 'construction', n: '3', title: 'Construction', en: 'Construction' },
-  { key: 'review', n: '✓', title: 'Review gate', en: 'Review gate' },
-  { key: 'operation', n: '4', title: 'Operation', en: 'Operation' },
+  { key: 'ideation', n: '1', title: '構想', en: 'Ideation' },
+  { key: 'inception', n: '2', title: '啟動', en: 'Inception' },
+  { key: 'construction', n: '3', title: '建置', en: 'Construction' },
+  { key: 'review', n: '✓', title: '審查關卡', en: 'Review gate' },
+  { key: 'operation', n: '4', title: '營運', en: 'Operation' },
 ]
 
 /** An agent of this role is alive in KiroCrew right now. */
@@ -156,23 +181,23 @@ export function fmtClock(sec: number): string {
 /** 45 s, 23 min, 1 h 5 min */
 export function fmtSpan(sec: number): string {
   const s = Math.max(0, Math.round(sec))
-  if (s < 60) return `${s} s`
+  if (s < 60) return `${s} 秒`
   const m = Math.round(s / 60)
-  if (m < 60) return `${m} min`
+  if (m < 60) return `${m} 分鐘`
   const h = Math.floor(m / 60)
   const mm = m % 60
-  return mm ? `${h} h ${mm} min` : `${h} h`
+  return mm ? `${h} 小時 ${mm} 分鐘` : `${h} 小時`
 }
 
 export function fmtAgo(delta: number): string {
   const s = Math.max(0, Math.round(delta))
-  if (s < 5) return 'just now'
-  if (s < 60) return `${s}s ago`
+  if (s < 5) return '剛剛'
+  if (s < 60) return `${s}秒前`
   const m = Math.floor(s / 60)
-  if (m < 60) return `${m}m ago`
+  if (m < 60) return `${m}分鐘前`
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
-  return `${Math.floor(h / 24)}d ago`
+  if (h < 24) return `${h}小時前`
+  return `${Math.floor(h / 24)}天前`
 }
 
 export function fmtCredits(c: number | null | undefined): string {
@@ -195,27 +220,27 @@ export function waitingFor(lane: Pick<Lane, 'depends_on'>, lanes: Lane[]): Lane[
 
 export function waitingText(lane: Pick<Lane, 'depends_on'>, lanes: Lane[]): string {
   const w = waitingFor(lane, lanes)
-  if (w.length) return `Waiting for ${w.map((l) => l.title).join(', ')}`
-  return lane.depends_on.length ? 'Upstream is all merged; starting soon' : 'Starting soon'
+  if (w.length) return `正在等待 ${w.map((l) => l.title).join(', ')}`
+  return lane.depends_on.length ? '前置工作都已合併，即將開始' : '即將開始'
 }
 
 /** 'AC-12' → 12 (sorting); no number → a big one, last. */
 /** Case-id groups, in wall order: functional acceptance AC, then from the standards pack security SEC, experience UX, compliance COMP, store STORE. */
 export const CASE_GROUPS: { prefix: string; label: string }[] = [
-  { prefix: 'AC', label: 'Functional' },
-  { prefix: 'RULE', label: 'Business rules' },
-  { prefix: 'ACC', label: 'Account security' },
-  { prefix: 'PII', label: 'Personal data' },
-  { prefix: 'SEC', label: 'Security' },
-  { prefix: 'FE', label: 'Frontend engineering' },
-  { prefix: 'UX', label: 'Experience' },
-  { prefix: 'BR', label: 'Brand' },
-  { prefix: 'COMP', label: 'Compliance' },
-  { prefix: 'STORE', label: 'Store listing' },
-  { prefix: 'PRC', label: 'Price compliance' },
-  { prefix: 'MGN', label: 'Gross margin' },
-  { prefix: 'PP', label: 'Price protection' },
-  { prefix: 'DATA', label: 'Data' },
+  { prefix: 'AC', label: '功能' },
+  { prefix: 'RULE', label: '業務規則' },
+  { prefix: 'ACC', label: '帳號安全' },
+  { prefix: 'PII', label: '個人資料' },
+  { prefix: 'SEC', label: '安全' },
+  { prefix: 'FE', label: '前端工程' },
+  { prefix: 'UX', label: '使用者體驗' },
+  { prefix: 'BR', label: '品牌' },
+  { prefix: 'COMP', label: '合規' },
+  { prefix: 'STORE', label: '商店上架' },
+  { prefix: 'PRC', label: '價格合規' },
+  { prefix: 'MGN', label: '毛利' },
+  { prefix: 'PP', label: '價格保障' },
+  { prefix: 'DATA', label: '資料' },
 ]
 
 export function caseGroup(ac: string | null): number {
@@ -289,24 +314,24 @@ export function eventTouches(e: { role: string | null; from: string | null; to: 
 
 /** The 14 agents AWS AI-DLC ships (core/agents): 11 domain experts, 2 reviewers, 1 composer. */
 export const AIDLC_AGENTS: ReadonlyArray<{ key: string; name: string }> = [
-  { key: 'aidlc-product-agent', name: 'Product' },
-  { key: 'aidlc-architect-agent', name: 'Architecture' },
-  { key: 'aidlc-design-agent', name: 'Design' },
-  { key: 'aidlc-developer-agent', name: 'Development' },
-  { key: 'aidlc-quality-agent', name: 'Quality' },
-  { key: 'aidlc-devsecops-agent', name: 'Security' },
-  { key: 'aidlc-compliance-agent', name: 'Compliance' },
-  { key: 'aidlc-pipeline-deploy-agent', name: 'Pipeline deploy' },
-  { key: 'aidlc-aws-platform-agent', name: 'AWS platform' },
-  { key: 'aidlc-operations-agent', name: 'Operations' },
-  { key: 'aidlc-delivery-agent', name: 'Delivery' },
-  { key: 'aidlc-architecture-reviewer-agent', name: 'Architecture review' },
-  { key: 'aidlc-product-lead-agent', name: 'Product lead' },
-  { key: 'aidlc-composer-agent', name: 'Team selection Composer' },
+  { key: 'aidlc-product-agent', name: '產品' },
+  { key: 'aidlc-architect-agent', name: '架構' },
+  { key: 'aidlc-design-agent', name: '設計' },
+  { key: 'aidlc-developer-agent', name: '開發' },
+  { key: 'aidlc-quality-agent', name: '品質' },
+  { key: 'aidlc-devsecops-agent', name: '安全' },
+  { key: 'aidlc-compliance-agent', name: '合規' },
+  { key: 'aidlc-pipeline-deploy-agent', name: '部署流程' },
+  { key: 'aidlc-aws-platform-agent', name: 'AWS 平台' },
+  { key: 'aidlc-operations-agent', name: '營運' },
+  { key: 'aidlc-delivery-agent', name: '交付' },
+  { key: 'aidlc-architecture-reviewer-agent', name: '架構審查' },
+  { key: 'aidlc-product-lead-agent', name: '產品負責人' },
+  { key: 'aidlc-composer-agent', name: '團隊組合規劃' },
 ]
 
 /** Experts a company adds to the official 14 (a Crew member of its own), by their member name. */
-export const CUSTOM_EXPERTS: Readonly<Record<string, string>> = { 'larkspur-motion-agent': 'Brand motion' }
+export const CUSTOM_EXPERTS: Readonly<Record<string, string>> = { 'larkspur-motion-agent': '品牌動態設計' }
 
 export const expertName = (key: string) => AIDLC_AGENTS.find((a) => a.key === key)?.name ?? CUSTOM_EXPERTS[key] ?? key
 

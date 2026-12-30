@@ -1,19 +1,19 @@
 {
-  "name": "Larkspur Outfitters R&D team",
-  "note": "The company's agent R&D team: 13 positions, each held by one AI-DLC expert (a member on the Crew Agents page). The orchestrator picks people from it by requirement: those picked join this run's workflow, the rest sit this run out. Every role in a team file (team-*.json that names this roster) must be listed here.",
+  "name": "Larkspur Outfitters 研發團隊",
+  "note": "公司的研發代理團隊有 13 個職務，每個職務由一位 AI-DLC 專家擔任（見 Crew 的代理頁面）。協調器按需求挑選成員。選中的成員加入此次工作流程，其他人本次不參與。引用此名冊的 team-*.json 裡，每個角色都須列在這裡。",
   "people": [
-    {"key": "product", "title": "Product manager", "member": "aidlc-product-agent", "icon": "product"},
-    {"key": "architect", "title": "Architect", "member": "aidlc-architect-agent", "icon": "architect"},
-    {"key": "designer", "title": "UI designer", "member": "aidlc-design-agent", "icon": "designer"},
-    {"key": "backend1", "title": "Backend developer #1", "member": "aidlc-developer-agent", "icon": "backend"},
-    {"key": "backend2", "title": "Backend developer #2", "member": "aidlc-developer-agent", "icon": "backend"},
-    {"key": "frontend1", "title": "Frontend developer #1", "member": "aidlc-developer-agent", "icon": "frontend"},
-    {"key": "frontend2", "title": "Frontend developer #2", "member": "aidlc-developer-agent", "icon": "frontend"},
-    {"key": "motion", "title": "Motion designer", "member": "larkspur-motion-agent", "icon": "motion"},
-    {"key": "tester", "title": "Test engineer", "member": "aidlc-quality-agent", "icon": "tester"},
-    {"key": "security", "title": "Security review", "member": "aidlc-devsecops-agent", "icon": "security"},
-    {"key": "compliance", "title": "Compliance review", "member": "aidlc-compliance-agent", "icon": "compliance"},
-    {"key": "deploy", "title": "Deploy engineer", "member": "aidlc-pipeline-deploy-agent", "icon": "deploy"},
-    {"key": "ops", "title": "Operations engineer", "member": "aidlc-operations-agent", "icon": "ops"}
+    {"key": "product", "title": "產品經理", "member": "aidlc-product-agent", "icon": "product"},
+    {"key": "architect", "title": "架構設計", "member": "aidlc-architect-agent", "icon": "architect"},
+    {"key": "designer", "title": "介面設計", "member": "aidlc-design-agent", "icon": "designer"},
+    {"key": "backend1", "title": "後端開發 #1", "member": "aidlc-developer-agent", "icon": "backend"},
+    {"key": "backend2", "title": "後端開發 #2", "member": "aidlc-developer-agent", "icon": "backend"},
+    {"key": "frontend1", "title": "前端開發 #1", "member": "aidlc-developer-agent", "icon": "frontend"},
+    {"key": "frontend2", "title": "前端開發 #2", "member": "aidlc-developer-agent", "icon": "frontend"},
+    {"key": "motion", "title": "動態設計", "member": "larkspur-motion-agent", "icon": "motion"},
+    {"key": "tester", "title": "測試工程", "member": "aidlc-quality-agent", "icon": "tester"},
+    {"key": "security", "title": "資安審查", "member": "aidlc-devsecops-agent", "icon": "security"},
+    {"key": "compliance", "title": "合規審查", "member": "aidlc-compliance-agent", "icon": "compliance"},
+    {"key": "deploy", "title": "部署工程", "member": "aidlc-pipeline-deploy-agent", "icon": "deploy"},
+    {"key": "ops", "title": "維運工程", "member": "aidlc-operations-agent", "icon": "ops"}
   ]
 }

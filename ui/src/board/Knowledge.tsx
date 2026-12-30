@@ -11,17 +11,17 @@ import { RoleIcon } from './RoleIcon'
 function sourceText(run: RunDetail): string {
   const s = run.knowledge.source
   if (!s) return ''
-  if (s.present === null) return 'Reading…'
-  if (!s.present) return `Not attached yet: add ${s.path || 'knowledge/larkspur'} in the Crew sidebar under Knowledge base > Sources`
-  const sync = s.status === 'synced' ? 'Synced' : s.files_total ? `Indexing ${s.files_done ?? 0}/${s.files_total}` : s.status || 'Indexing'
-  return `${s.items ?? 0} document${s.items === 1 ? '' : 's'} · ${sync}`
+  if (s.present === null) return '讀取中…'
+  if (!s.present) return `尚未連結，請將 ${s.path || 'knowledge/larkspur'} 加入 Crew 側邊欄的 Knowledge base → Sources`
+  const sync = s.status === 'synced' ? '已同步' : s.files_total ? `建立索引中 ${s.files_done ?? 0}/${s.files_total}` : s.status || '建立索引中'
+  return `${s.items ?? 0} 份文件 · ${sync}`
 }
 
 function Chip({ s }: { s: Standard }) {
   const rules = s.rules.length ? `${s.rules[0]}${s.rules.length > 1 ? `–${s.rules[s.rules.length - 1].split('-')[1]}` : ''}` : ''
   return (
-    <li className={`kt-kb-chip is-${s.kind}`} title={`${s.owner ? `Set by ${s.owner}` : ''}${s.doc ? ` · ${s.doc} in the knowledge base` : ''}; ${s.why}`}>
-      <b>{s.kind === 'data' ? 'Data' : 'Standard'}: {s.title}</b>
+    <li className={`kt-kb-chip is-${s.kind}`} title={`${s.owner ? `依據 ${s.owner}` : ''}${s.doc ? ` · ${s.doc} （在知識庫中）` : ''}; ${s.why}`}>
+      <b>{s.kind === 'data' ? '資料' : '規範'}: {s.title}</b>
       {rules && <span className="kt-mono">{rules}</span>}
     </li>
   )
@@ -36,13 +36,13 @@ export function KnowledgePanel({ run, onRole }: { run: RunDetail; onRole?: (key:
   const searches = run.knowledge.hits.filter((h) => h.kind === 'search').length
   const reads = run.knowledge.hits.length - searches
   return (
-    <section className="kt-kb" aria-label="Knowledge base and company standards" data-testid="kt-kb">
+    <section className="kt-kb" aria-label="知識庫與公司規範" data-testid="kt-kb">
       <div className="kt-kb-col">
         <p className="kt-kb-head">
-          <b><RoleIcon role="book" size={16} /> Knowledge base{src ? ` "${src.name}"` : ''}</b>
+          <b><RoleIcon role="book" size={16} /> 知識庫{src ? ` "${src.name}"` : ''}</b>
           <span className={`kt-dim${src && src.present === false ? ' kt-warn' : ''}`}>{sourceText(run)}</span>
         </p>
-        <ul className="kt-kb-chips" aria-label="Applicable company standards and data">
+        <ul className="kt-kb-chips" aria-label="適用的公司規範與資料">
           {run.standards.map((s) => (
             <Chip key={s.id} s={s} />
           ))}
@@ -50,13 +50,13 @@ export function KnowledgePanel({ run, onRole }: { run: RunDetail; onRole?: (key:
       </div>
       <div className="kt-kb-col is-hits">
         <p className="kt-kb-head">
-          <b>What the agents looked up</b>
+          <b>代理查閱的內容</b>
           <span className="kt-dim">
-            {searches} knowledge-base search{searches === 1 ? '' : 'es'} · {reads} data read{reads === 1 ? '' : 's'}
+            {searches} 次知識庫搜尋 · {reads} 次資料讀取
           </span>
         </p>
         {hits.length === 0 ? (
-          <p className="kt-dim kt-kb-empty">No lookups yet</p>
+          <p className="kt-dim kt-kb-empty">尚未查閱資料</p>
         ) : (
           <ol className="kt-kb-hits">
             {hits.slice(0, 8).map((h, i) => {
@@ -66,7 +66,7 @@ export function KnowledgePanel({ run, onRole }: { run: RunDetail; onRole?: (key:
                   <button type="button" className="kt-kb-who" onClick={() => onRole?.(h.role)}>
                     <RoleIcon role={lane?.icon || h.role} size={13} /> {lane?.title ?? h.role}
                   </button>
-                  <span className="kt-kb-what">{h.kind === 'search' ? `Searched the knowledge base for "${h.text}"` : `Read data ${h.text}`}</span>
+                  <span className="kt-kb-what">{h.kind === 'search' ? `在知識庫中搜尋「${h.text}」` : `讀取資料 ${h.text}`}</span>
                   <small className="kt-dim">{fmtAgo(now - h.at)}</small>
                 </li>
               )

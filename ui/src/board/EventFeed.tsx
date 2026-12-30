@@ -31,21 +31,21 @@ export function EventFeed({ run, focus, onRole, fresh, milestones = false }: Eve
     .filter((e) => (milestones ? MILESTONES.has(e.kind) : tools || e.kind !== 'tool') && (!focus || eventTouches(e, focus)))
   const focused = focus ? byKey.get(focus) : undefined
   return (
-    <section className="kt-card kt-feed" data-testid="kt-feed" aria-label="Events">
+    <section className="kt-card kt-feed" data-testid="kt-feed" aria-label="事件">
       <header className="kt-card-head">
-        <h2>Events</h2>
+        <h2>事件</h2>
         {focused && (
-          <button type="button" className="kt-filter" onClick={() => onRole(focused.key)} aria-label={`Stop showing only ${focused.title}`}>
-            Only <RoleIcon role={focused.icon || focused.key} size={14} /> {focused.title} ✕
+          <button type="button" className="kt-filter" onClick={() => onRole(focused.key)} aria-label={`停止只顯示 ${focused.title}`}>
+            只顯示 <RoleIcon role={focused.icon || focused.key} size={14} /> {focused.title} ✕
           </button>
         )}
         <label className="kt-check">
           <input type="checkbox" checked={tools} onChange={(e) => setTools(e.target.checked)} />
-          Tool calls
+          工具呼叫
         </label>
       </header>
       <ol className="kt-feed-list">
-        {shown.length === 0 && <li className="kt-dim kt-feed-empty">{focus ? 'No events for this role yet' : 'No events yet'}</li>}
+        {shown.length === 0 && <li className="kt-dim kt-feed-empty">{focus ? '此角色尚無事件' : '尚無事件'}</li>}
         {shown.map((e) => {
           const meta = EVENT_META[e.kind] ?? { icon: '•', label: e.kind, tone: 'idle' }
           return (
@@ -71,7 +71,7 @@ function RoleChips({ e, byKey, onRole }: { e: TeamEvent; byKey: Map<string, Lane
     const l = k ? byKey.get(k) : undefined
     if (!l) return null
     return (
-      <button key={l.key} type="button" className="kt-ev-role" onClick={() => onRole(l.key)} title={`Show only ${l.title}`} aria-label={`Show only ${l.title}`}>
+      <button key={l.key} type="button" className="kt-ev-role" onClick={() => onRole(l.key)} title={`只顯示 ${l.title}`} aria-label={`只顯示 ${l.title}`}>
         <RoleIcon role={l.icon || l.key} size={15} />
       </button>
     )

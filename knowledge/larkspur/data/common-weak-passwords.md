@@ -1,15 +1,15 @@
 ---
-title: Common weak passwords (maintained by Security)
+title: 常見弱密碼（由資安部門維護） / Common weak passwords
 tags: [data, security, password, weak password]
 ---
 
-# Common weak passwords
+# 常見弱密碼（Common weak passwords）
 
-The list Security maintains: 45 entries, used by the Account Security Standard ACC-2. The comparison ignores case. The list includes passwords built from the company and product names (larkspur123, campfire1 and so on) because attackers try those first.
+資安部門維護的清單共有 45 筆，供帳號安全標準 ACC-2 使用。比對時不區分大小寫。清單也收錄由公司和產品名稱組成的密碼（如 larkspur123、campfire1），因為攻擊者往往先猜這類密碼。
 
-**The full list is one JSON file: `~/workplace/knowledge/larkspur/data/weak-passwords.json`** (an array of strings). When you write code, put the contents of this file into a constant, verbatim; do not add or remove entries.
+**完整清單見 JSON 檔 `~/workplace/knowledge/larkspur/data/weak-passwords.json`**，格式是字串陣列。寫程式時將檔案內容原樣放入常數，不可增減項目。
 
-| # | Password |
+| 編號 | 密碼 |
 |---|---|
 | 1 | `password` |
 | 2 | `password1` |

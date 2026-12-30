@@ -191,7 +191,7 @@ def test_a_fix_round_continues_the_same_session_and_a_deleted_session_fails_the_
         gw.slot_rows.pop(first.slot)
         for _ in range(sessions.MISSING_POLLS):
             await mgr.poll()
-        assert fix.done and "gone from Crew" in fix.error
+        assert fix.done and "Crew 的工作階段已關閉或刪除" in fix.error
         gone = await mgr.continue_conversation_async("s-nope", "x", parent_session_key="agent-rd-team:r3", cwd="", model=None)
         assert gone.done and gone.error.startswith("conversation_gone")
 

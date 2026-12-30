@@ -2,7 +2,7 @@
  * Every number of the CTO view, from the deliveries alone (types.ts): one set of formulas, so the cards, the chart, the
  * kanban and the ledger always agree, for the whole company or one business line. The method notes are at the foot of the CTO view (Method).
  */
-import { deliveryLabel } from '../board/format'
+import { deliveryValue } from '../board/format'
 import type { CtoData, CtoItem, CtoMeta, Kind, Size } from './types'
 
 export const KIND: Record<Kind, string> = { app: 'New app', feat: 'New feature', fix: 'Fix' }
@@ -18,7 +18,7 @@ export const kilo = (n: number) => (n >= 1e7 ? `${(n / 1e6).toFixed(2)}M` : `${f
 export const day1 = (d: number) => (d >= 10 ? Math.round(d) : Math.round(d * 10) / 10)
 export const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
 export const md = (iso: string) => iso.slice(5)
-export const waited = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : `${h.toFixed(1)} h`)
+export const waited = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} 分鐘` : `${h.toFixed(1)} 小時`)
 
 /** A calendar day *n* days before *iso* (local, no time zone drift). */
 export function daysBefore(iso: string, n: number): string {
@@ -125,7 +125,7 @@ export function ledgerCsv(rows: CtoItem[], meta: CtoMeta, base: Record<Size, num
   const q = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v))
   const head = ['Delivery', 'Business line', 'Type', 'Size', 'Issue', 'Raised by', 'Issue created', 'Release date', 'Cycle (days)', 'Average cycle before (same size, days)', 'Signed by', 'PR', 'Post-release defects', 'Fixed Issue', 'Source', 'Run id']
   const lines = rows.map((i) =>
-    [i.t, deliveryLabel(meta.lines[i.line]), KIND[i.kind], SIZE[i.size], i.issue ?? '', deliveryLabel(i.reporter ?? ''), i.created ?? '', i.ship, (i.mins != null ? i.mins / 1440 : i.cyc).toFixed(2), base[i.size].toFixed(1), i.signer,
+    [i.t, deliveryValue(meta.lines[i.line]), KIND[i.kind], SIZE[i.size], i.issue ?? '', deliveryValue(i.reporter ?? ''), i.created ?? '', i.ship, (i.mins != null ? i.mins / 1440 : i.cyc).toFixed(2), base[i.size].toFixed(1), i.signer,
       i.pr ? `#${i.pr}` : '', (i.defects ?? []).join(' '), i.origin ?? '', i.real ? 'Measured' : 'Simulated', i.real ?? '']
       .map(q)
       .join(','),

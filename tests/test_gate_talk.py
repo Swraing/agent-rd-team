@@ -55,7 +55,7 @@ def test_the_questions_are_answered_one_by_one_and_travel_downstream(tmp_path):
         assert [(a["id"], a["choice"], a["differs"]) for a in picked] == [("1", "A", False), ("2", "A", True)]
         assert run.s["gate_notes"]["scope"] == "No Android"  # the note stays the person's words
         approved = [e["text"] for e in run.events if e["kind"] == "approved"][-1]
-        assert "Decisions: 1 chose A; 2 chose A (differs from the recommendation)" in approved
+        assert "決定：1 chose A; 2 chose A (differs from the recommendation)" in approved
 
         doc = read(Path(run.s["run_wt"]), team_mod.DECISIONS_FILE)  # the decisions are in the run branch
         assert "Decision 2 \"Can the mascot be the support avatar?\": A. Yes (differs from the recommendation)" in doc and "Note: No Android" in doc
@@ -192,7 +192,7 @@ def test_the_aidlc_team_has_a_gate_at_the_end_of_inception():
     t = team_mod.load_team(Path(mod("constants").APP_ROOT) / "team" / "team-aidlc.json")
     roles = {r["key"]: r for r in t["roles"]}
     gates = [(k, r["gate_label"]) for k, r in roles.items() if r.get("gate") == "human"]
-    assert gates == [("scope", "Scope"), ("pm", "Build start"), ("reviewer", "Release"), ("knowledge", "Lessons")]
+    assert gates == [("scope", "範圍"), ("pm", "開始建置"), ("reviewer", "發佈"), ("knowledge", "經驗回顧")]
     assert roles["knowledge"]["remember"] is True and roles["knowledge"]["depends_on"] == ["ops"]  # the last step: after deploy
     assert set(roles["pm"]["depends_on"]) == {"architect", "designer"}  # it sums up the whole stage
     after = {k for k, r in roles.items() if r.get("phase") == "construction"}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "name": "Bug fix · two-person squad",
+  "name": "錯誤修正 · 雙人小組",
   "orchestrator": "kirocrew-team",
   "scope": "bugfix",
   "delivery_defaults": {"kind": "fix", "size": "small", "line": "internal systems"},
@@ -42,13 +42,13 @@
   "roles": [
     {
       "key": "tester",
-      "title": "Regression test",
+      "title": "回歸測試",
       "icon": "tester",
       "member": "aidlc-quality-agent",
       "aidlc_agent": "aidlc-quality-agent",
       "phase": "construction",
-      "stage": "3.6 Build & test · Reproduce",
-      "mission": "Write a test that reproduces the problem first",
+      "stage": "3.6 建置與測試 · 重現",
+      "mission": "先撰寫能重現問題的測試",
       "depends_on": [],
       "writable": [
         "tests/regress-*"
@@ -56,17 +56,17 @@
       "outputs": [
         "tests/"
       ],
-      "brief": "Read the problem description at the end of the README, then the project's README, `package.json` (or another build file) and directories, and work out how it runs and which endpoint, page or function the problem is in; if the problem involves a company rule, look up the original in the knowledge base source \"Larkspur Outfitters\" (the standards listed in the task). Write one test that reproduces it, `tests/regress-<topic>.test.js` (`node:test`; module style as the project uses; if the project is not written in JavaScript, have the test run the project's own command with `node:child_process` to reproduce it), with a test name that starts with `AC-1:` and says what the correct behaviour is. It should be red now: run `node --test tests/regress-<topic>.test.js` to confirm that it is red and that it runs. Do not change code."
+      "brief": "閱讀 README 末尾的問題描述，再讀專案自己的 README、`package.json`（或其他建置檔）及目錄，確認執行方式和出問題的端點、頁面或函式。如涉及公司規則，查閱「Larkspur Outfitters」知識庫中的原文（依任務列出的標準）。撰寫一個可重現問題的 `tests/regress-<topic>.test.js`（使用 `node:test`，模組格式沿用專案設定。若專案不是用 JavaScript 撰寫，由測試透過 `node:child_process` 執行專案自己的指令來重現）。測試名稱以 `AC-1:` 開頭，並說明正確行為。此時應失敗，執行 `node --test tests/regress-<topic>.test.js` 確認測試能正常執行並重現失敗。請勿更動程式碼。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "fixer",
-      "title": "Fix",
+      "title": "修正",
       "icon": "backend",
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "2.1 Reverse engineering · 3.5 Code generation",
-      "mission": "Find the cause and fix it with the smallest change",
+      "stage": "2.1 逆向工程 · 3.5 程式碼產生",
+      "mission": "找出原因，以最小改動修正",
       "depends_on": [
         "tester"
       ],
@@ -75,7 +75,7 @@
         "!tests/**"
       ],
       "outputs": [],
-      "brief": "Read the problem description and the regression test `tests/regress-*.test.js`, find the cause and fix it with the smallest change, with no refactoring on the side; where a company rule is involved, change the code as the knowledge base original says and put the rule ID in the commit message. Tests belong to the person who wrote them: you change nothing under `tests/`. When you are done, run the regression test and the project's existing tests (`npm test`, or `node --test \"tests/**/*.test.js\"` if there is none): the regression test must turn green, and nothing that was green may turn red. If you think the test itself is wrong, do not bend the code to fit it: say why in your summary."
+      "brief": "讀取問題描述及回歸測試 `tests/regress-*.test.js`，找出原因，以最小改動修正，勿順手重構。如涉及公司規則，依知識庫原文修正，並在提交訊息註明規則 ID。測試由撰寫者負責，你不可更動 `tests/`。完成後執行回歸測試及專案現有測試（`npm test`，若未設定則用 `node --test \"tests/**/*.test.js\"`）。回歸測試須轉為通過，原本通過的測試也須保持通過。若認為測試本身有誤，請在摘要說明，勿為迎合測試而改程式碼。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     }
   ]
 }

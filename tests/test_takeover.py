@@ -105,15 +105,15 @@ def test_a_review_that_says_change_it_goes_back_to_the_named_roles_and_is_looked
     assert fixes == ["backend"] and run.s["status"] == "done" and run.s["review_rounds"] == 1
     fix = run.lane("backend")["attempts"][-1]
     assert fix["kind"] == "review" and fix["via"] == "continue" and "The email is not validated (owner: Backend)" in fix["task"]
-    assert any(e["kind"] == "bounce" and e["text"] == "The review asks for changes, sent back to Backend (review round 1)" for e in run.events)
+    assert any(e["kind"] == "bounce" and e["text"] == "審查要求修改，已退回給 Backend（第 1 輪審查）" for e in run.events)
     assert "This is review round 2" in reviews[1] and "The email is not validated" in reviews[1]  # the reviewer checks its own list again
-    assert [e["text"] for e in run.events if e["kind"] == "run"][-1] == "Run complete: the review says it can be delivered"
+    assert [e["text"] for e in run.events if e["kind"] == "run"][-1] == "流程已完成，審查同意交付"
 
 
 def test_after_its_rounds_a_review_that_still_says_change_it_goes_to_a_person(tmp_path):
     run, _, reviews, fixes = _review_flow(tmp_path, ["changes needed: one (owner: Backend)", "changes needed: two (owner: Backend)"], limit=1)
     assert fixes == ["backend"] and len(reviews) == 2 and run.s["status"] == "failed"
-    assert [e["text"] for e in run.events if e["kind"] == "run"][-1] == "Run ended: the review sent it back 1 rounds and still asks for changes, left to a person"
+    assert [e["text"] for e in run.events if e["kind"] == "run"][-1] == "流程已結束。審查已退回 1 輪，仍要求修改，由負責人決定"
 
     async def again():  # the person's retry sends the last review back once more, with their decisions
         return await run.retry(note="Camera: restore the system camera entry")

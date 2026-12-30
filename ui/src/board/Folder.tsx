@@ -13,13 +13,13 @@ export function FolderActions({ api, run, role, path }: { api: AppApi; run: stri
     setMsg(null)
     api
       .post<{ ok: boolean; path: string; app: string }>(paths.open(run), { role, app })
-      .then((r) => setMsg({ ok: true, text: app === 'kiro' ? 'Opened in Kiro' : 'Opened in Finder' }))
+      .then((r) => setMsg({ ok: true, text: app === 'kiro' ? '已用 Kiro 開啟' : '已用 Finder 開啟' }))
       .catch((e) => setMsg({ ok: false, text: errorText(e) }))
   }
   const copy = () => {
     if (!path) return
-    const done = () => setMsg({ ok: true, text: 'Path copied' })
-    const fail = () => setMsg({ ok: false, text: 'Could not copy; select the path above by hand' })
+    const done = () => setMsg({ ok: true, text: '已複製路徑' })
+    const fail = () => setMsg({ ok: false, text: '無法複製，請手動選取上方路徑' })
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(path).then(done, fail)
     else fail()
   }
@@ -32,14 +32,14 @@ export function FolderActions({ api, run, role, path }: { api: AppApi; run: stri
       )}
       <span className="kt-folder-acts">
         <button type="button" className="kt-btn is-small" onClick={() => open('finder')}>
-          📁 Open in Finder
+          📁 用 Finder 開啟
         </button>
         <button type="button" className="kt-btn is-small" onClick={() => open('kiro')}>
-          Open in Kiro
+          用 Kiro 開啟
         </button>
         {path && (
           <button type="button" className="kt-btn is-small" onClick={copy}>
-            Copy path
+            複製路徑
           </button>
         )}
         {msg && (
@@ -55,12 +55,12 @@ export function FolderActions({ api, run, role, path }: { api: AppApi; run: stri
 /** Under the top bar: the run's own folder. */
 export function FolderPanel({ api, run, folder, onClose }: { api: AppApi; run: string; folder: string; onClose: () => void }) {
   return (
-    <section className="kt-folder-panel" aria-label="Project folder">
+    <section className="kt-folder-panel" aria-label="專案資料夾">
       <div className="kt-folder-panel-head">
-        <strong>Project folder</strong>
-        <span className="kt-dim">The run branch is checked out here: all the code the team has merged. Each role's own working directory opens from Outputs.</span>
+        <strong>專案資料夾</strong>
+        <span className="kt-dim">這個資料夾是執行分支，包含團隊已合併的所有程式碼。各角色的工作目錄可從「產出」開啟。</span>
         <span className="kt-grow" />
-        <button type="button" className="kt-btn is-small" onClick={onClose} aria-label="Collapse project folder">
+        <button type="button" className="kt-btn is-small" onClick={onClose} aria-label="收合專案資料夾">
           ✕
         </button>
       </div>

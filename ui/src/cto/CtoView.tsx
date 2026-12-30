@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppApi } from '@kirocrew/app-sdk'
 import { BOARD_CSS } from '../board/styles'
-import { deliveryLabel, paths } from '../board/format'
+import { deliveryLabel, deliveryValue, paths } from '../board/format'
 import { errorText } from '../board/useBoard'
 import { itemOf, type BoardEntry, type CtoEntry, type CtoFilters, type ItemEntry } from '../nav'
 import { boardAt } from './stream'
@@ -169,7 +169,7 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
     const all = ledger(data.items, -1, 'all', false, fresh).findIndex(is)
     const before = all < 0 ? data.items.find(is) : undefined
     if (all >= 0 || before) {
-      if (Object.keys(filters()).length) setToast('This item was not in the previous filter; now showing all business lines and types')
+      if (Object.keys(filters()).length) setToast('這筆交付不在原先的篩選範圍內，目前已顯示所有業務線與類型。')
       setLine(-1)
       setKind('all')
       setRealOnly(false)
@@ -189,13 +189,13 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
         <style>{BOARD_CSS}</style>
         <style>{CTO_CSS}</style>
         <style>{KIT_CSS}</style>
-        <p className="cto-dim">{error ? `Could not get the CTO view data: ${error}` : 'Reading delivery data…'}</p>
+        <p className="cto-dim">{error ? `無法取得 CTO 檢視的資料： ${error}` : '正在讀取交付資料…'}</p>
       </div>
     )
   }
   const M = data.meta
-  const scopeName = line < 0 ? 'All business lines' : deliveryLabel(M.lines[line])
-  const scope = line < 0 ? `R&D centre ${m.seats} people · ${M.lines.length} business lines` : `${deliveryLabel(M.lines[line])} · ${m.seats} people`
+  const scopeName = line < 0 ? '所有業務線' : deliveryLabel(M.lines[line])
+  const scope = line < 0 ? `研發中心 ${m.seats} 人 · ${M.lines.length} 條業務線` : `${deliveryLabel(M.lines[line])} · ${m.seats} 人`
   const st = m.steady
   const value = Number(perDay) > 0 ? `$${kilo(m.built.length * m.adv * Number(perDay))}` : '—'
   const pickKind = (k: Kind | 'all') => {
@@ -227,14 +227,14 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
       setTimeout(() => window.print(), 60)
     } else if (what === 'csv') {
       const all = ledger(data.items, line, kind, realOnly, fresh)
-      if (save(ledgerCsv(all, M, base), `CTO-view-delivery-list-${scopeName}-${M.today}.csv`, 'text/csv;charset=utf-8'))
-        setToast(`Exported ${fmt(all.length)} row${all.length === 1 ? '' : 's'} (${scopeName}${kind === 'all' ? '' : ` · ${KIND[kind]}`}${realOnly ? ' · measured only' : ''})`)
+      if (save(ledgerCsv(all, M, base), `CTO-view-delivery-list-${line < 0 ? 'All business lines' : deliveryValue(M.lines[line])}-${M.today}.csv`, 'text/csv;charset=utf-8'))
+        setToast(`已匯出 ${fmt(all.length)} 筆 (${scopeName}${kind === 'all' ? '' : ` · ${word(KIND[kind])}`}${realOnly ? ' · 僅實測' : ''})`)
     } else {
       try {
         const got = await api.get<{ name: string; html: string }>(paths.ctoOffline())
-        if (save(got.html, got.name, 'text/html;charset=utf-8')) setToast('Offline version downloaded: the data is a snapshot of this moment and opens without Kiro Crew')
+        if (save(got.html, got.name, 'text/html;charset=utf-8')) setToast('已下載離線版。資料為當下的快照，無須 Kiro Crew 即可開啟。')
       } catch (e) {
-        setToast(`Offline version was not downloaded: ${errorText(e)}`)
+        setToast(`無法下載離線版： ${errorText(e)}`)
       }
     }
   }
@@ -244,90 +244,90 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
       <style>{CTO_CSS}</style>
       <style>{KIT_CSS}</style>
       <header className="cto-top">
-        <span className="cto-tag" title="Larkspur Outfitters is a fictitious company. Its past deliveries are generated from the assumptions listed under Assumptions, not measured. The deliveries marked Measured are real runs that were signed off (including runs imported from other computers)">Simulated company · {m.real} measured</span>
-        <span className="cto-org">{M.company ?? 'Larkspur Outfitters'} · {scope} · week 12 since AI-DLC was introduced</span>
+        <span className="cto-tag" title="Larkspur Outfitters 是虛構公司。歷史交付資料依「假設」產生。標記為「實測」的交付是已簽核的實際執行項目，也包含從其他電腦匯入的記錄。">模擬公司 · {m.real} 筆實測</span>
+        <span className="cto-org">{M.company ?? 'Larkspur Outfitters'} · {scope} · 導入 AI-DLC 後第 12 週</span>
         <span className="cto-grow" />
         <details className="cto-dl cto-noprint cto-noproj" ref={dlRef}>
-          <summary className="kt-btn">Download ▾</summary>
+          <summary className="kt-btn">下載 ▾</summary>
           <div className="cto-menu">
-            <button type="button" onClick={() => void download('pdf')}>PDF (print version, A4 landscape)</button>
-            <button type="button" onClick={() => void download('csv')}>Delivery list (CSV, with the current filter)</button>
-            <button type="button" onClick={() => void download('html')}>Offline version (HTML, opens without Crew)</button>
+            <button type="button" onClick={() => void download('pdf')}>PDF（列印版，A4 橫向）</button>
+            <button type="button" onClick={() => void download('csv')}>交付清單（CSV，套用目前篩選條件）</button>
+            <button type="button" onClick={() => void download('html')}>離線版（HTML，無須 Crew 即可開啟）</button>
           </div>
         </details>
       </header>
-      {error && <div className="kt-banner" role="status">The CTO view failed to refresh: {error}. Showing the last data received</div>}
+      {error && <div className="kt-banner" role="status">無法更新 CTO 檢視： {error}。目前顯示上次取得的資料。</div>}
 
       <section className="cto-hero">
-        <h2>Same {m.seats} people: the last 12 weeks against the 12 weeks before AI-DLC</h2>
-        <p>Simulated company: its history is generated from the assumptions below, not measured · only signed-off deliveries count{m.real ? <> · <button type="button" className="cto-link" onClick={() => { setRealOnly(true); setLimit(12); toLedger() }} title="Show only measured deliveries in the delivery list">{m.real} of them {m.real === 1 ? 'is a real run' : 'are real runs'} (measured)</button></> : ' · no measured run yet'}</p>
-        <p className="cto-honest">Only what is marked Measured comes from a real run. <button type="button" className="cto-link" onClick={() => { setAssumeOpen(true); setTimeout(() => document.querySelector('[data-anchor="assumptions"]')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60) }}>See the assumptions ▾</button></p>
-        <div className="cto-print-only">Larkspur Outfitters · {scopeName} · exported {new Date().toLocaleString('en-US', { hour12: false })} · see Method at the end</div>
+        <h2>相同的 {m.seats} 人：比較最近 12 週與導入 AI-DLC 前 12 週</h2>
+        <p>模擬公司的歷史資料依下列假設產生 · 只計入已簽核的交付{m.real ? <> · <button type="button" className="cto-link" onClick={() => { setRealOnly(true); setLimit(12); toLedger() }} title="在交付清單中只顯示實測項目">{m.real} 筆來自實際執行（實測）</button></> : ' · 尚無實測'}</p>
+        <p className="cto-honest">標記為「實測」的資料來自實際執行。 <button type="button" className="cto-link" onClick={() => { setAssumeOpen(true); setTimeout(() => document.querySelector('[data-anchor="assumptions"]')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60) }}>查看假設 ▾</button></p>
+        <div className="cto-print-only">Larkspur Outfitters · {scopeName} · 匯出時間 {new Date().toLocaleString('en-US', { hour12: false })} · 計算方式見頁尾</div>
       </section>
 
-      <nav className="cto-lines" aria-label="Business lines">
+      <nav className="cto-lines" aria-label="業務線">
         {[-1, ...M.lines.map((_, i) => i)].map((li) => (
           <button type="button" key={li} aria-pressed={line === li} onClick={() => { setLine(li); setLimit(12) }}>
-            <b>{li < 0 ? 'All' : deliveryLabel(M.lines[li])}</b>
-            <span>Delivery volume {ratioOf(data.items, li).toFixed(1)}×</span>
+            <b>{li < 0 ? '全部' : deliveryLabel(M.lines[li])}</b>
+            <span>交付量 {ratioOf(data.items, li).toFixed(1)}×</span>
           </button>
         ))}
       </nav>
 
       <section className="cto-cards">
-        <article className={`cto-card${fresh.size ? ' cto-flash' : ''}`} key={`more-${fresh.size}`} aria-label="More" data-anchor="more">
-          <div className="cto-eyebrow">More</div>
-          <button type="button" className="cto-value cto-link-value" data-testid="cto-more" onClick={toLedger} title="See the delivery list">{m.ratio.toFixed(1)}×</button>
-          <div className="cto-desc">Delivery volume · same {m.seats} people</div>
+        <article className={`cto-card${fresh.size ? ' cto-flash' : ''}`} key={`more-${fresh.size}`} aria-label="更多" data-anchor="more">
+          <div className="cto-eyebrow">更多</div>
+          <button type="button" className="cto-value cto-link-value" data-testid="cto-more" onClick={toLedger} title="查看交付清單">{m.ratio.toFixed(1)}×</button>
+          <div className="cto-desc">交付量 · 同樣是 {m.seats} 人</div>
           <MiniMore m={m} />
           <div className="cto-legend">
             {KINDS.map((k) => (
-              <button type="button" key={k} aria-pressed={kind === k} title={`${m.count(m.before, k)} in the first 12 weeks; click to filter the delivery list below`}
+              <button type="button" key={k} aria-pressed={kind === k} title={`${m.count(m.before, k)} 筆在前 12 週交付。按一下即可篩選下方的交付清單。`}
                 onClick={() => { pickKind(kind === k ? 'all' : k); ledgerRef.current?.scrollIntoView({ behavior: 'smooth' }) }}>
-                <i className="cto-sw" style={{ background: KIND_VAR[k] }} />{KIND[k]}<b>{fmt(m.count(m.agent, k))}</b>
+                <i className="cto-sw" style={{ background: KIND_VAR[k] }} />{word(KIND[k])}<b>{fmt(m.count(m.agent, k))}</b>
               </button>
             ))}
           </div>
         </article>
-        <article className="cto-card" aria-label="Faster" data-anchor="fast">
-          <div className="cto-eyebrow">Faster</div>
-          <button type="button" className="cto-value cto-link-value" data-testid="cto-fast" onClick={() => { setSize('L'); setLimit(12); toLedger() }} title="See the deliveries of large requirements">{day1(base.L)} days → {m.cycle('L') ? `${day1(m.cycle('L'))} days` : '—'}</button>
-          <div className="cto-desc">Delivery cycle of large requirements · click a row to see deliveries of that size</div>
+        <article className="cto-card" aria-label="更快" data-anchor="fast">
+          <div className="cto-eyebrow">更快</div>
+          <button type="button" className="cto-value cto-link-value" data-testid="cto-fast" onClick={() => { setSize('L'); setLimit(12); toLedger() }} title="查看大型需求的交付">{day1(base.L)} 天 → {m.cycle('L') ? `${day1(m.cycle('L'))} 天` : '—'}</button>
+          <div className="cto-desc">大型需求的交付週期 · 按一列可查看該規模的交付</div>
           <MiniFast m={m} base={base} onPick={(s) => { setSize(s); setLimit(12); toLedger() }} />
           <div className="cto-legend">
-            <span><i className="cto-dot" style={{ background: 'var(--deemph)' }} />Before</span>
-            <span><i className="cto-dot" style={{ background: 'var(--s4)' }} />Now</span>
+            <span><i className="cto-dot" style={{ background: 'var(--deemph)' }} />導入前</span>
+            <span><i className="cto-dot" style={{ background: 'var(--s4)' }} />現在</span>
           </div>
           <div className="cto-foot">
-            <span>New apps and new features ship {day1(m.adv)} days earlier on average</span>
-            <button type="button" className="cto-link" onClick={() => setCalcOpen((v) => !v)}>{calcOpen ? 'Collapse ▾' : 'Estimate value ▸'}</button>
+            <span>新應用程式與新功能平均提早 {day1(m.adv)} 天上線</span>
+            <button type="button" className="cto-link" onClick={() => setCalcOpen((v) => !v)}>{calcOpen ? '收合 ▾' : '估算效益 ▸'}</button>
           </div>
           {calcOpen && (
             <label className="cto-calc">
-              Gross margin per item per day $<input type="number" min={0} step={100} value={perDay} onChange={(e) => setPerDay(e.target.value)} placeholder="Enter an amount" autoFocus />, which brings in about <b data-testid="cto-value">{value}</b>
+              每個項目每日毛利 $<input type="number" min={0} step={100} value={perDay} onChange={(e) => setPerDay(e.target.value)} placeholder="輸入金額" autoFocus />，估算效益為 <b data-testid="cto-value">{value}</b>
             </label>
           )}
         </article>
-        <article className="cto-card" aria-label="Cheaper" data-anchor="cheap">
-          <div className="cto-eyebrow">Cheaper</div>
+        <article className="cto-card" aria-label="更省" data-anchor="cheap">
+          <div className="cto-eyebrow">更省</div>
           <div className="cto-value" data-testid="cto-cheap">−{Math.round((1 - m.unit / M.dayRate) * 100)}%</div>
-          <div className="cto-desc">Cost per person-day of work (modelled: see Assumptions)</div>
+          <div className="cto-desc">每人日的工作成本（估算方式見「假設」）</div>
           <MiniCheap m={m} meta={M} />
           <div className="cto-foot">
-            <span>The last 12 weeks are equivalent to saving ${kilo(m.save)} of R&D spend</span>
-            {latest?.real && <button type="button" className="cto-link" onClick={() => item(latest)} title={`${latest.t}: agent usage, people's time and decisions`}>See the consumption of one measured delivery ↗</button>}
+            <span>最近 12 週相當於省下 ${kilo(m.save)} 的研發支出</span>
+            {latest?.real && <button type="button" className="cto-link" onClick={() => item(latest)} title={`${latest.t}：代理用量、人員工時與決策`}>查看一筆實測交付的用量 ↗</button>}
           </div>
         </article>
-        <article className="cto-card" aria-label="More stable" data-anchor="steady">
-          <div className="cto-eyebrow">More stable</div>
-          <button type="button" className="cto-value cto-link-value" data-testid="cto-steady" onClick={() => { setDefects(true); setLimit(12); toLedger() }} title="See deliveries with defects reported after release">{st.before.toFixed(1)} → {st.now.toFixed(1)}</button>
-          <div className="cto-desc">Post-release defects per 100 new apps and new features</div>
+        <article className="cto-card" aria-label="更穩定" data-anchor="steady">
+          <div className="cto-eyebrow">更穩定</div>
+          <button type="button" className="cto-value cto-link-value" data-testid="cto-steady" onClick={() => { setDefects(true); setLimit(12); toLedger() }} title="查看發佈後發現缺陷的交付">{st.before.toFixed(1)} → {st.now.toFixed(1)}</button>
+          <div className="cto-desc">每 100 筆新應用程式與新功能的發佈後缺陷數</div>
           <MiniSteady m={m} />
           <div className="cto-foot cto-foot-steady">
-            <span data-testid="cto-caught">{st.reals ? `${st.reals} measured deliver${st.reals === 1 ? 'y' : 'ies'} caught ${fmt(st.caughtAll)} problem${st.caughtAll === 1 ? '' : 's'} before release: checks ${st.caught.checks} · review ${st.caught.review} · people ${st.caught.person}` : 'Problems caught before release: measured deliveries only'}</span>
+            <span data-testid="cto-caught">{st.reals ? `${st.reals} 筆實測交付 在發佈前發現 ${fmt(st.caughtAll)} 項問題 ：檢查 ${st.caught.checks} · 審查 ${st.caught.review} · 人工 ${st.caught.person}` : '發佈前發現的問題（僅計入實測交付）'}</span>
             {st.risks[0] && (
-              <button type="button" className="cto-link" data-testid="cto-risk" onClick={() => onItem({ ...itemOf(st.risks[0].item), at: Math.round(st.risks[0].at) })} title={`${st.risks[0].item.t}: noted by the owner when sending back at the ${word(st.risks[0].gate)} gate`}>
-                Risk stopped: {st.risks[0].what}{st.risks[0].amount != null ? ` ${money(st.risks[0].amount)}` : ''} ↗
+              <button type="button" className="cto-link" data-testid="cto-risk" onClick={() => onItem({ ...itemOf(st.risks[0].item), at: Math.round(st.risks[0].at) })} title={`${st.risks[0].item.t}：負責人退回時記於 ${word(st.risks[0].gate)} 關卡`}>
+                攔下的風險： {st.risks[0].what}{st.risks[0].amount != null ? ` ${money(st.risks[0].amount)}` : ''} ↗
               </button>
             )}
           </div>
@@ -335,44 +335,44 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
       </section>
 
       <details className="cto-notes cto-assume" data-anchor="assumptions" data-testid="cto-assumptions" open={assumeOpen || printing || undefined} onToggle={(e) => setAssumeOpen((e.currentTarget as HTMLDetailsElement).open)}>
-        <summary>Assumptions behind these numbers (simulated company)</summary>
+        <summary>數字採用的假設（模擬公司）</summary>
         <table>
-          <thead><tr><th>Assumption</th><th>Value</th><th>Used for</th></tr></thead>
+          <thead><tr><th>假設</th><th>數值</th><th>用途</th></tr></thead>
           <tbody>
-            <tr><td>The company</td><td>{M.company ?? 'Larkspur Outfitters'} (fictitious) · {M.lines.length} business lines × {M.peoplePerLine} people = {M.lines.length * M.peoplePerLine}</td><td>Headcount in More and Cheaper</td></tr>
-            <tr><td>Work, people alone</td><td>Small {M.eq.S} · Medium {M.eq.M} · Large {M.eq.L} person-days per delivery</td><td>The equivalent work behind Cheaper, and the estimate for a measured run</td></tr>
-            <tr><td>Work, with the agent team</td><td>Small {M.human.S} · Medium {M.human.M} · Large {M.human.L} person-days of people's time per delivery</td><td>The people's cost behind Cheaper, and the estimate for a measured run</td></tr>
-            <tr><td>One person-day costs</td><td>${fmt(M.dayRate)} ({M.currency ?? 'USD'}, fully loaded)</td><td>Cheaper: before, and people's share now</td></tr>
-            <tr><td>Agent seat</td><td>${M.seatUsdMonth} per person per month × {M.months} months (rate {M.fx})</td><td>Cheaper: the agent subscription</td></tr>
-            <tr><td>Volume, cycle times, defects</td><td>Generated with a fixed random seed (scripts/cto_history.py)</td><td>More, Faster, More stable, the weekly chart and the Simulated rows: they show how the page reads, they do not measure a gain</td></tr>
-            <tr><td>Measured runs</td><td>{m.real} so far</td><td>Their time, credits, checks and decisions are real; the work estimate beside them is the assumption above</td></tr>
+            <tr><td>公司</td><td>{M.company ?? 'Larkspur Outfitters'} （虛構）· {M.lines.length} 條業務線 × {M.peoplePerLine} 人 ＝ {M.lines.length * M.peoplePerLine}</td><td>用於計算交付量和成本的人數</td></tr>
+            <tr><td>純人工作業</td><td>小型 {M.eq.S} · 中型 {M.eq.M} · 大型 {M.eq.L} 人日／每筆交付</td><td>供計算等效工作量及估算實測工作量</td></tr>
+            <tr><td>與代理團隊合作</td><td>小型 {M.human.S} · 中型 {M.human.M} · 大型 {M.human.L} 人日／每筆交付（僅計人員工時）</td><td>供計算人員成本及估算實測工作量</td></tr>
+            <tr><td>每人日成本</td><td>${fmt(M.dayRate)} ({M.currency ?? 'USD'}，含所有成本）</td><td>供比較導入前的人力成本與目前的人力部分</td></tr>
+            <tr><td>代理訂閱席位</td><td>${M.seatUsdMonth} ／人／月 × {M.months} 個月（匯率 {M.fx})</td><td>計入代理訂閱成本</td></tr>
+            <tr><td>交付量、週期及缺陷</td><td>使用固定亂數種子產生（scripts/cto_history.py）</td><td>用於展示交付量、速度、穩定性、每週圖表與模擬資料列。以上資料僅供展示。</td></tr>
+            <tr><td>實測執行</td><td>{m.real} 筆至今</td><td>工時、點數、檢查與決策均來自實際執行。工作量估算採用上述假設。</td></tr>
           </tbody>
         </table>
       </details>
 
-      <section className="cto-card cto-measured" aria-label="Measured runs against the estimate" data-anchor="measured" data-testid="cto-measured">
-        <h3>Measured runs against the estimate</h3>
+      <section className="cto-card cto-measured" aria-label="實測與估算比較" data-anchor="measured" data-testid="cto-measured">
+        <h3>實測與估算比較</h3>
         {reals.length === 0 ? (
           <p className="cto-dim">
-            No measured run yet. Raise a requirement on the team board and sign the delivery off: its real time, credits and checks appear here, next to what the same work would take people alone (an assumption).{' '}
-            <button type="button" className="cto-link cto-noprint" onClick={() => onOpen({ new: 'promo' })}>New requirement ↗</button>
+            尚無實測。請在團隊看板送出需求並完成簽核。這裡會顯示實際時間、點數和檢查結果，並比較純人工所需的估算工時。{' '}
+            <button type="button" className="cto-link cto-noprint" onClick={() => onOpen({ new: 'promo' })}>新需求 ↗</button>
           </p>
         ) : (
           <>
             <table>
-              <thead><tr><th>Delivery</th><th>Measured: this run</th><th>Estimate: people alone</th><th>Estimate: with the agent team</th></tr></thead>
+              <thead><tr><th>交付</th><th>實測：本輪執行</th><th>估算：純人工</th><th>估算：與代理團隊協作</th></tr></thead>
               <tbody>
                 {reals.map((i) => (
                   <tr key={i.real}>
-                    <td><button type="button" className="cto-link" onClick={() => item(i)}>{i.t}</button><div className="cto-was">{SIZE[i.size]} · {KIND[i.kind]}</div></td>
-                    <td>{i.mins != null ? `${i.mins} min` : '—'} run time · {i.credits != null ? `${fmt(i.credits)} credits` : 'credits not recorded'}{i.tests ? ` · checks ${i.tests}` : ''}{i.members ? ` · ${i.members} members` : ''}</td>
-                    <td className="cto-est">{M.eq[i.size]} person-day{M.eq[i.size] === 1 ? '' : 's'} ≈ ${fmt(M.eq[i.size] * M.dayRate)}</td>
-                    <td className="cto-est">{M.human[i.size]} person-day{M.human[i.size] === 1 ? '' : 's'} of people's time ≈ ${fmt(M.human[i.size] * M.dayRate)}, plus the run</td>
+                    <td><button type="button" className="cto-link" onClick={() => item(i)}>{i.t}</button><div className="cto-was">{word(SIZE[i.size])} · {word(KIND[i.kind])}</div></td>
+                    <td>{i.mins != null ? `${i.mins} 分鐘` : '—'} 執行時間 · {i.credits != null ? `${fmt(i.credits)} 點數` : '未記錄點數'}{i.tests ? ` · 檢查 ${i.tests}` : ''}{i.members ? ` · ${i.members} 位成員` : ''}</td>
+                    <td className="cto-est">{M.eq[i.size]} 人日 ≈ ${fmt(M.eq[i.size] * M.dayRate)}</td>
+                    <td className="cto-est">{M.human[i.size]} 人日 人員工時 ≈ ${fmt(M.human[i.size] * M.dayRate)}，另計本輪點數</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="cto-dim">The left column is measured from the run. The two estimates use the size you confirmed at the gate and the assumptions above; they are not measured.</p>
+            <p className="cto-dim">左欄資料來自實際執行。兩個估算值皆依你在關卡確認的規模和上述假設計算。</p>
           </>
         )}
       </section>
@@ -381,57 +381,57 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
 
       <Flow data={data} line={line} fresh={fresh} hl={hl} onOpen={onOpen} onItem={onItem} onGateOf={(r) => void gateOf(r)} onLedger={toLedger} />
 
-      <section className="cto-card" ref={ledgerRef} aria-label="Delivery list" data-anchor="ledger">
+      <section className="cto-card" ref={ledgerRef} aria-label="交付清單" data-anchor="ledger">
         <div className="cto-ledger-head">
-          <h3>Delivery list</h3>
-          <div className="cto-seg cto-noprint" role="group" aria-label="Type">
+          <h3>交付清單</h3>
+          <div className="cto-seg cto-noprint" role="group" aria-label="類型">
             {(['all', ...KINDS] as (Kind | 'all')[]).map((k) => (
-              <button type="button" key={k} aria-pressed={kind === k} onClick={() => pickKind(k)}>{k === 'all' ? 'All' : KIND[k]}</button>
+              <button type="button" key={k} aria-pressed={kind === k} onClick={() => pickKind(k)}>{k === 'all' ? '全部' : word(KIND[k])}</button>
             ))}
           </div>
-          <button type="button" className={`kt-btn is-small cto-noprint${realOnly ? ' is-on' : ''}`} aria-pressed={realOnly} onClick={() => { setRealOnly((v) => !v); setLimit(12) }}>Measured only</button>
-          {size && <span className="cto-filter">{SIZE[size]}<button type="button" aria-label="Stop filtering by size" onClick={() => setSize(null)}>✕</button></span>}
-          {week && <span className="cto-filter">Week from {md(week)}<button type="button" aria-label="Stop filtering by week" onClick={() => setWeek(null)}>✕</button></span>}
-          {defects && <span className="cto-filter">Has post-release defects<button type="button" aria-label="Stop filtering by post-release defects" onClick={() => setDefects(false)}>✕</button></span>}
-          <span className="cto-dim" data-testid="cto-ledger-count">{fmt(rows.length)} item{rows.length === 1 ? '' : 's'}{realOnly ? '' : ', measured first'} · click a row for the delivery detail</span>
+          <button type="button" className={`kt-btn is-small cto-noprint${realOnly ? ' is-on' : ''}`} aria-pressed={realOnly} onClick={() => { setRealOnly((v) => !v); setLimit(12) }}>僅實測</button>
+          {size && <span className="cto-filter">{word(SIZE[size])}<button type="button" aria-label="取消依規模篩選" onClick={() => setSize(null)}>✕</button></span>}
+          {week && <span className="cto-filter">該週起日 {md(week)}<button type="button" aria-label="取消依週篩選" onClick={() => setWeek(null)}>✕</button></span>}
+          {defects && <span className="cto-filter">有發佈後缺陷<button type="button" aria-label="取消依發佈後缺陷篩選" onClick={() => setDefects(false)}>✕</button></span>}
+          <span className="cto-dim" data-testid="cto-ledger-count">{fmt(rows.length)} 筆{realOnly ? '' : '，實測優先'} · 按一列可查看交付詳情</span>
         </div>
         <table className="cto-table">
           <thead>
-            <tr><th>Delivery</th><th>Business line</th><th>Type</th><th>Size</th><th>Released</th><th>Cycle</th><th>Signed by</th><th>Issue · PR</th><th>Source</th></tr>
+            <tr><th>交付</th><th>業務線</th><th>類型</th><th>規模</th><th>發佈日期</th><th>週期</th><th>簽核人</th><th>Issue · PR</th><th>來源</th></tr>
           </thead>
           <tbody>
             {rows.slice(0, limit).map((i) => {
               const isFresh = !!i.real && fresh.has(i.real)
               return (
                 <tr key={`${i.real ?? i.t}-${i.ship}`} data-key={i.real ?? i.issue} className={`cto-row-pick${i.real ? ' is-real' : ''}${isFresh ? ' is-new' : ''}${hl && hl === (i.real ?? i.issue) ? ' is-hl' : ''}`}
-                  onClick={() => item(i)} title="Delivery detail" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), item(i))}>
+                  onClick={() => item(i)} title="交付詳情" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), item(i))}>
                   <td>
                     <div>{i.t}</div>
-                    {i.tests && (i.real ? <button type="button" className="cto-was cto-link" onClick={stop(() => onOpen({ run: i.real as string, focus: 'tests' }))} title="The test wall on the team board">Checks {i.tests} passed ↗</button> : <div className="cto-was">Checks {i.tests} passed</div>)}
+                    {i.tests && (i.real ? <button type="button" className="cto-was cto-link" onClick={stop(() => onOpen({ run: i.real as string, focus: 'tests' }))} title="團隊看板上的測試牆">檢查有 {i.tests} 項通過 ↗</button> : <div className="cto-was">檢查有 {i.tests} 項通過</div>)}
                     {i.defects?.length ? (
-                      <div className="cto-defect" title={`Defects reported after release: ${i.defects.join(', ')}`}>
-                        Post-release defects {i.defects.length} · fixes in{' '}
+                      <div className="cto-defect" title={`發佈後回報的缺陷： ${i.defects.join(', ')}`}>
+                        發佈後缺陷 {i.defects.length} · 修正於{' '}
                         {i.defects.map((d) => <button type="button" key={d} className="cto-link" onClick={stop(() => onItem({ issue: d }))}>{d}</button>)}
                       </div>
                     ) : null}
-                    {i.origin && <button type="button" className="cto-was cto-link" onClick={stop(() => onItem({ issue: i.origin }))}>Fix of the post-release defect of {i.origin}</button>}
+                    {i.origin && <button type="button" className="cto-was cto-link" onClick={stop(() => onItem({ issue: i.origin }))}>修正此交付的發佈後缺陷： {i.origin}</button>}
                   </td>
                   <td>{M.lines[i.line]}</td>
-                  <td><span className="cto-kind"><i className="cto-sw" style={{ background: KIND_VAR[i.kind] }} />{KIND[i.kind]}</span></td>
-                  <td>{SIZE[i.size]}</td>
-                  <td className="is-num">{isFresh ? 'just now' : md(i.ship)}</td>
-                  <td><div>{i.mins != null ? `${i.mins} min` : `${day1(i.cyc)} days`}</div><div className="cto-was">Before: about {day1(base[i.size])} days</div></td>
-                  <td>{i.real ? <button type="button" className="cto-link" onClick={stop(() => onOpen({ run: i.real as string, focus: 'signoff' }))} title="The sign-off sheet on the team board">{i.signer} ↗</button> : i.signer}</td>
-                  <td className="cto-ids">{i.issue ? <><div title={i.reporter ? `Raised by ${deliveryLabel(i.reporter)}${i.created ? `, created ${md(i.created)}` : ''}` : undefined}><span className="kt-mono">{i.issue}</span>{i.reporter && <span className="cto-was"> {deliveryLabel(i.reporter)}</span>}</div>{i.pr ? <div className="cto-was kt-mono">PR #{i.pr}</div> : null}</> : '—'}</td>
+                  <td><span className="cto-kind"><i className="cto-sw" style={{ background: KIND_VAR[i.kind] }} />{word(KIND[i.kind])}</span></td>
+                  <td>{word(SIZE[i.size])}</td>
+                  <td className="is-num">{isFresh ? '剛剛' : md(i.ship)}</td>
+                  <td><div>{i.mins != null ? `${i.mins} 分鐘` : `${day1(i.cyc)} 天`}</div><div className="cto-was">導入前約 {day1(base[i.size])} 天</div></td>
+                  <td>{i.real ? <button type="button" className="cto-link" onClick={stop(() => onOpen({ run: i.real as string, focus: 'signoff' }))} title="團隊看板上的簽核單">{i.signer} ↗</button> : i.signer}</td>
+                  <td className="cto-ids">{i.issue ? <><div title={i.reporter ? `提出者 ${deliveryLabel(i.reporter)}${i.created ? `，建立於 ${md(i.created)}` : ''}` : undefined}><span className="kt-mono">{i.issue}</span>{i.reporter && <span className="cto-was"> {deliveryLabel(i.reporter)}</span>}</div>{i.pr ? <div className="cto-was kt-mono">PR #{i.pr}</div> : null}</> : '—'}</td>
                   <td>
                     <div className="cto-src">
                       {i.real ? (
                         <>
-                          <span className="cto-tag is-real">Measured</span>
-                          <button type="button" className="kt-btn is-small cto-noprint" onClick={stop(() => onOpen({ run: i.real as string, replay: 30 }))}>▶ Replay ↗</button>
+                          <span className="cto-tag is-real">實測</span>
+                          <button type="button" className="kt-btn is-small cto-noprint" onClick={stop(() => onOpen({ run: i.real as string, replay: 30 }))}>▶ 重播 ↗</button>
                         </>
                       ) : (
-                        <span className="cto-tag">Simulated</span>
+                        <span className="cto-tag">模擬</span>
                       )}
                     </div>
                   </td>
@@ -441,22 +441,22 @@ export function CtoView({ onOpen, onItem = () => {}, onState, returning = false,
           </tbody>
         </table>
         {rows.length > limit && (
-          <button type="button" className="kt-btn is-small cto-noprint" style={{ marginTop: 10 }} onClick={() => setLimit((n) => n + 30)}>Show more ({fmt(rows.length - limit)} more)</button>
+          <button type="button" className="kt-btn is-small cto-noprint" style={{ marginTop: 10 }} onClick={() => setLimit((n) => n + 30)}>顯示更多（剩餘{fmt(rows.length - limit)} 筆）</button>
         )}
       </section>
 
       <details className="cto-notes" open={printing || undefined}>
-        <summary>Method</summary>
+        <summary>計算方式</summary>
         <ul>
-          <li>Simulated, not measured: the deliveries before AI-DLC and the simulated ones after it are generated from the assumptions at the top of the page (fixed random seed). They show how the page reads and prove nothing about a team's efficiency. A delivery is measured only when it is marked Measured: a real run that a person signed off. The estimate beside a measured run uses the assumptions too.</li>
-          <li>Data: delivery records of the last 12 weeks and the 12 weeks before AI-DLC for the simulated Larkspur Outfitters R&D centre ({M.lines.length} business lines, {M.peoplePerLine} people each){m.real ? `; plus ${m.real} deliver${m.real === 1 ? 'y' : 'ies'} from real runs that were signed off (including runs imported from other computers), marked Measured` : ''}. Only signed-off deliveries count.</li>
-          <li>More: items released in the last 12 weeks ÷ items released in the first 12 weeks, same organisation and headcount.</li>
-          <li>Faster: delivery cycle = release date − Issue creation date; "Before" is the average cycle of deliveries of the same size in the 12 weeks before AI-DLC. Cycles in the simulated history are sample values and do not stand for measured efficiency gains.</li>
-          <li>Cheaper: cost per person-day of work = (actual person-days × ${fmt(M.dayRate)} + agent subscription) ÷ equivalent work completed. Equivalent work by size: small {M.eq.S}, medium {M.eq.M}, large {M.eq.L} person-days; human effort with agent collaboration: small {M.human.S}, medium {M.human.M}, large {M.human.L} person-days; the subscription is the agent seat at USD {M.seatUsdMonth} per person per month, converted at {M.fx}. All of these are assumptions, listed under Assumptions at the top and in docs/cto-view-data.md.</li>
-          <li>More stable: defects reported after release per 100 new apps and new features (a defect reported after release is recorded as a fix delivery and linked back to the original delivery); measured deliveries have no post-release observation period yet and are not counted in this ratio. Problems caught before release = send-backs by checks, independent review and people at the gates in measured deliveries; for a risk stopped, the owner fills in the content and the amount when sending back at a gate.</li>
-          <li>Value: this page does not estimate revenue. After you enter the gross margin per item per day, it is estimated as "number of new apps and new features × average days earlier × daily gross margin".</li>
-          <li>Delivery tags (type, size, business line) are proposed by the role at the first gate and confirmed by the owner at the gate.</li>
-          <li>Issue and PR: each delivery has one Issue (raised by, creation date) and one PR merged into main; the PR of a measured run is its run branch, merged when the owner signs off. A defect reported after release is recorded as a fix delivery and linked both ways with the original delivery.</li>
+          <li>模擬資料：導入 AI-DLC 前的交付，以及導入後的模擬交付，均依本頁上方的假設產生（使用固定亂數種子）。可用來展示頁面，無法評估團隊效率。只有實際執行且經人工簽核的交付才標為「實測」，實測旁的估算仍依假設計算。</li>
+          <li>資料：Larkspur Outfitters 模擬研發中心（{M.lines.length} 條業務線，每條 {M.peoplePerLine} 人）在最近 12 週及導入 AI-DLC 前 12 週的交付記錄{m.real ? `，另有 ${m.real} 筆 已簽核的實際交付（含從其他電腦匯入的記錄），標為「實測」` : ''}。只計入已簽核的交付。</li>
+          <li>更多：最近 12 週發佈的項目數 ÷ 前 12 週發佈的項目數。兩者的組織與人數相同。</li>
+          <li>更快：交付週期＝發佈日期 − Issue 建立日期。「導入前」是導入 AI-DLC 前 12 週同等規模交付的平均週期。模擬歷史中的週期只是範例數值。</li>
+          <li>更省：每人日工作成本＝（實際人日 × ${fmt(M.dayRate)} ＋代理訂閱費）÷ 完成的等效工作量。各規模的等效工作量：小型 {M.eq.S}、中型 {M.eq.M}、大型 {M.eq.L} 人日。代理協作期間的人力：小型 {M.human.S}、中型 {M.human.M}、大型 {M.human.L} 人日。代理訂閱費為每位每月 {M.seatUsdMonth} 美元，換算匯率為 {M.fx}。以上皆為假設，列在本頁上方與 docs/cto-view-data.md。</li>
+          <li>更穩定：每 100 筆新應用程式與新功能的發佈後缺陷數。發佈後缺陷會另立修正交付，並連回原本的交付。實測交付還沒有發佈後觀察期，因此未納入這項比率。發佈前的問題數來自實測交付中，由檢查、獨立審查或人工審核退回的記錄。負責人可在關卡退回時填寫攔下的風險及金額。</li>
+          <li>效益：輸入每個項目的每日毛利後，系統以「新應用程式與新功能數量 × 平均提早天數 × 每日毛利」估算。</li>
+          <li>交付標籤（類型、規模、業務線）由第一道關卡的角色提議，再由負責人確認。</li>
+          <li>Issue 與 PR：每次交付各有一筆 Issue（提出者與建立日期）和一筆併入 main 的 PR。實測交付以執行分支為 PR，待負責人簽核後合併。發佈後若回報缺陷，會另外建立修正交付，並與原交付互相連結。</li>
         </ul>
       </details>
       {toast && <div className="cto-toast" role="status">{toast}</div>}

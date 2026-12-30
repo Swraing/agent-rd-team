@@ -37,13 +37,13 @@ def base_url(env: Any = None) -> str:
     env = os.environ if env is None else env
     port = str(env.get("KIROCREW_BOUND_PORT") or env.get("KIROCREW_PORT") or "5476").strip()
     if not port.isdigit():
-        raise GatewayError(0, "KIROCREW_BOUND_PORT is not a port", "no_port")
+        raise GatewayError(0, "KIROCREW_BOUND_PORT 不是有效的連接埠", "no_port")
     host = str(env.get("KIROCREW_BOUND_HOST") or "").strip()
     if host in ("", "127.0.0.1", "0.0.0.0", "localhost"):
         return f"http://127.0.0.1:{port}"
     if host in ("::1", "::"):
         return f"http://[::1]:{port}"
-    raise GatewayError(0, "the gateway is not bound to loopback; the app secret is not sent there", "no_loopback")
+    raise GatewayError(0, "閘道未綁定本機回送位址，因此不會傳送應用程式密鑰", "no_loopback")
 
 
 def q(key: str) -> str:
@@ -67,7 +67,7 @@ class Gateway:
 
     def _client(self) -> Any:
         if aiohttp is None:
-            raise GatewayError(0, "aiohttp is missing", "no_aiohttp")
+            raise GatewayError(0, "缺少 aiohttp", "no_aiohttp")
         if self._session is None or self._session.closed:
             self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT_S))
         return self._session
@@ -95,14 +95,14 @@ class Gateway:
             try:
                 secret = (await asyncio.to_thread(self._secret_file.read_text, encoding="utf-8")).strip()
             except OSError:
-                raise GatewayError(0, "no app token and no app secret file", "no_secret", path) from None
+                raise GatewayError(0, "找不到應用程式權杖或密鑰檔案", "no_secret", path) from None
             if not secret:
-                raise GatewayError(0, "the app secret is empty", "no_secret", path)
+                raise GatewayError(0, "應用程式密鑰為空", "no_secret", path)
             try:
                 async with self._client().post(self._base() + path, headers={"X-App-Secret": secret}) as resp:
                     status, text = resp.status, await resp.text()
             except Exception as exc:  # noqa: BLE001
-                raise GatewayError(0, f"gateway unreachable ({type(exc).__name__})", "unreachable", path) from None
+                raise GatewayError(0, f"無法連線至閘道（{type(exc).__name__}）", "unreachable", path) from None
             token = None
             if status == 200:
                 try:
@@ -110,7 +110,7 @@ class Gateway:
                 except ValueError:
                     token = None
             if not isinstance(token, str) or not token:
-                raise GatewayError(status, "app token exchange was refused", "token_exchange", path)
+                raise GatewayError(status, "閘道拒絕交換應用程式權杖", "token_exchange", path)
             self._token, self._token_at = token, self._now()
             return token
 
@@ -124,7 +124,7 @@ class Gateway:
                     status, text = resp.status, await resp.text()
                     auth_required = resp.headers.get("X-Auth-Required", "").lower() == "true"
             except Exception as exc:  # noqa: BLE001
-                raise GatewayError(0, f"gateway unreachable ({type(exc).__name__})", "unreachable", path) from None
+                raise GatewayError(0, f"無法連線至閘道（{type(exc).__name__}）", "unreachable", path) from None
             if status in (401, 403) and auth_required and attempt == 0:
                 self._token = None
                 continue

@@ -194,9 +194,9 @@ async def run_file(node: str, wt: Path, rel: str, timeout: float) -> tuple[int |
             [node, "--test", "--test-reporter=tap", "--test-force-exit", "--test-timeout=30000", rel], cwd=str(wt), env=env,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     except sandbox.SandboxUnavailable as exc:
-        return None, "", f"Cannot run the tests: {exc}", False
+        return None, "", f"無法執行測試：{exc}", False
     except OSError as exc:
-        return None, "", f"Cannot run node ({node}): {exc}", False
+        return None, "", f"無法執行 node（{node}）：{exc}", False
     readers = [asyncio.ensure_future(proc.stdout.read()), asyncio.ensure_future(proc.stderr.read())]
     timed_out = False
     try:
@@ -234,7 +234,7 @@ async def run_tests(wt: Path, team: dict[str, Any], *, node: str = NODE_BIN, tim
             raise TestsUnavailable(err)
         base = Path(rel).name
         if timed_out:
-            cases.append(file_case(rel, owner, f"{base} timed out", f"Did not finish within {timeout:g} s"))
+            cases.append(file_case(rel, owner, f"{base} timed out", f"未在 {timeout:g} 秒內完成"))
             continue
         results, comments = parse_tap(out)
         whole = [r for r in results if r["name"] == rel and not r["ok"]]  # node's stand-in when the file cannot load
@@ -243,7 +243,7 @@ async def run_tests(wt: Path, team: dict[str, Any], *, node: str = NODE_BIN, tim
             why = next((s.strip() for s in lines if _ERROR_RE.search(s) and not _SUMMARY_RE.match(s)), "")
             for root in roots:
                 why = why.replace(root, "")
-            cases.append(file_case(rel, owner, f"{base} could not run", why or f"The test file could not run (exit code {rc})"))
+            cases.append(file_case(rel, owner, f"{base} could not run", why or f"無法執行測試檔案（結束代碼 {rc}）"))
         cases.extend(to_cases([r for r in results if r not in whole], rel, owner))
     seen: dict[str, int] = {}
     for c in cases:

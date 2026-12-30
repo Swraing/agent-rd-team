@@ -1,15 +1,15 @@
 ---
-title: Personal Data Display Standard (Larkspur Outfitters)
+title: 個人資料顯示標準 (Larkspur Outfitters)
 tags: [standard, security, personal data, privacy, compliance]
 ---
 
-# Personal Data Display Standard
+# 個人資料顯示標準
 
-Applies to every page, big screen, export file and log of the company that employees or the public can reach. Rule IDs are PII-n. Basis: data minimisation (collect and show only what the purpose needs), as in the CCPA and GDPR; the practices below are the company's own. Owners: Legal + Security.
+適用於公司所有員工或公眾可接觸到的頁面、大螢幕、匯出檔與日誌。規則 ID 為 PII-n。依據:資料最小化(只蒐集、只顯示目的所需的資料),如 CCPA 與 GDPR;以下做法是公司自己的規定。負責單位:Legal + Security。
 
-| ID | Rule | How it is checked | Example |
+| ID | 規則 | 檢查方式 | 範例 |
 |---|---|---|---|
-| PII-1 | **Mask phone numbers.** Every page, API response and export shows only the last 4 digits: `***-***-1234`. | No full 10-digit phone number appears in page HTML, API responses or exports | Passes: `***-***-0134`. Fails: `415-555-0134`, `(415) 555-0134`, `+1 415 555 0134` |
-| PII-2 | **Big screens and projectors show name and department only.** No phone number, no employee ID (at most its last 4 characters), no hire date. | The data a big-screen page receives has none of these fields | Passes: "Avery Brooks · Design". Fails: "Avery Brooks · LK220116 · hired 2022-11-27" |
-| PII-3 | **APIs return only the fields the page uses.** Employee data sent to a page has no `phone`; a flow that needs contact details uses a separate, permissioned endpoint. | The JSON an API returns has no `phone` field | Passes: `{ "id": "LK220116", "name": "Avery Brooks", "dept": "Design" }`. Fails: the same object with `"phone": "415-555-0134"` |
-| PII-4 | **Logs hold no personal data.** No phone numbers and no full employee IDs in logs. | The code never logs a whole employee object | Passes: `log.info('draw done', { prize })`. Fails: `console.log(employee)` |
+| PII-1 | **遮蔽電話號碼。** 每個頁面、API 回應與匯出檔只顯示最後 4 碼:`***-***-1234`。 | 頁面 HTML、API 回應或匯出檔中不出現完整的 10 位數電話號碼 | 通過:`***-***-0134`。不通過:`415-555-0134`、`(415) 555-0134`、`+1 415 555 0134` |
+| PII-2 | **大螢幕與投影機只顯示姓名與部門。** 不顯示電話號碼、員工編號(最多只顯示最後 4 個字元)、到職日。 | 大螢幕頁面收到的資料不含這些欄位 | 通過:"Avery Brooks · Design"。不通過:"Avery Brooks · LK220116 · hired 2022-11-27" |
+| PII-3 | **API 只回傳頁面用到的欄位。** 送到頁面的員工資料不含 `phone`;需要聯絡資訊的流程使用另一個需授權的端點。 | API 回傳的 JSON 沒有 `phone` 欄位 | 通過:`{ "id": "LK220116", "name": "Avery Brooks", "dept": "Design" }`。不通過:同一物件加上 `"phone": "415-555-0134"` |
+| PII-4 | **日誌不含個人資料。** 日誌中不出現電話號碼與完整員工編號。 | 程式碼從不記錄整個員工物件 | 通過:`log.info('draw done', { prize })`。不通過:`console.log(employee)` |

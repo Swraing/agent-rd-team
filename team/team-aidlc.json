@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "name": "AI-DLC expert team",
+  "name": "AI-DLC 專家團隊",
   "orchestrator": "kirocrew-team",
   "scope": "feature",
   "delivery_defaults": {"kind": "new app", "size": "medium", "line": "internal systems"},
@@ -41,13 +41,13 @@
   "roles": [
     {
       "key": "intent",
-      "title": "Intent",
+      "title": "意圖",
       "icon": "intent",
       "member": "aidlc-product-agent",
       "aidlc_agent": "aidlc-product-agent",
       "phase": "ideation",
-      "stage": "1.1 Intent capture",
-      "mission": "Spell out the one-line requirement: for whom, why, and what counts as success",
+      "stage": "1.1 蒐集意圖",
+      "mission": "把一句話需求說清楚，說明對象、目的和成功條件",
       "depends_on": [],
       "writable": [
         "docs/aidlc/1-ideation/intent.md"
@@ -55,17 +55,17 @@
       "outputs": [
         "docs/aidlc/1-ideation/intent.md"
       ],
-      "brief": "First look up in the knowledge base \"Larkspur Outfitters\" the standards and data the task lists, then read the \"Requirement\" section at the end of the README and `.kiro/steering/` (this is the company web template: the server skeleton, page shell and brand styles already exist). Write `docs/aidlc/1-ideation/intent.md`: for whom, why, what success looks like (each point verifiable), and what is not in scope this time; say which knowledge base document holds the data the requirement needs. One page at most, no code."
+      "brief": "先到「Larkspur Outfitters」知識庫查任務列出的標準及資料，再讀 README 末尾的「Requirement」及 `.kiro/steering/`（這是公司網站範本，已有伺服器骨架、頁面框架及品牌樣式）。將對象、目的、可驗證的成功條件及本次範圍外的事項寫到 `docs/aidlc/1-ideation/intent.md`，並指出需求所需的資料在哪一份知識庫文件。最多一頁，不寫程式碼。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "feasibility",
-      "title": "Constraints",
+      "title": "限制",
       "icon": "feasibility",
       "member": "aidlc-compliance-agent",
       "aidlc_agent": "aidlc-compliance-agent,aidlc-devsecops-agent",
       "phase": "ideation",
-      "stage": "1.3 Feasibility & constraints",
-      "mission": "Check against the company standards: which ones apply this time, and where the requirement conflicts with them",
+      "stage": "1.3 可行性與限制",
+      "mission": "對照公司標準，判斷本次適用的規則及需求衝突",
       "depends_on": [],
       "writable": [
         "docs/aidlc/1-ideation/constraints.md"
@@ -73,23 +73,23 @@
       "outputs": [
         "docs/aidlc/1-ideation/constraints.md"
       ],
-      "brief": "In the knowledge base \"Larkspur Outfitters\", look up each company standard the task lists, and go through its rule IDs (PII-n, FE-n, BR-n, ACC-n, ...): does the rule apply this time, and why. Write `docs/aidlc/1-ideation/constraints.md`: the rules that apply (ID + one sentence on how to meet it); one line for each that does not; and last a separate section \"For a person to decide\": where the requirement's own words conflict with a rule, and the consequences of each way out. Do not decide a conflict for the person, and do not quietly go one way. One page at most, no code."
+      "brief": "到「Larkspur Outfitters」知識庫查任務列出的每項公司標準，逐一確認規則 ID（PII-n、FE-n、BR-n、ACC-n、……）是否適用及原因。將結果寫入 `docs/aidlc/1-ideation/constraints.md`。列出適用的規則，每項一個 ID 及一句做法。不適用者各用一行。最後開一節「待人工決定」，說明需求原文和規則的衝突，以及每種解法的後果。把決定留給當事人，勿擅自取捨。最多一頁，不寫程式碼。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "scope",
-      "title": "Scope",
+      "title": "範圍",
       "icon": "scope",
       "member": "aidlc-product-agent",
       "aidlc_agent": "aidlc-product-agent",
       "phase": "ideation",
-      "stage": "1.4 Scope definition",
-      "mission": "Combine intent and constraints into one scope list for a person to approve",
+      "stage": "1.4 定義範圍",
+      "mission": "整合意圖和限制，列出範圍供人工核准",
       "depends_on": [
         "intent",
         "feasibility"
       ],
       "gate": "human",
-      "gate_label": "Scope",
+      "gate_label": "範圍",
       "delivery": "docs/aidlc/1-ideation/delivery.json",
       "writable": [
         "docs/aidlc/1-ideation/scope.md",
@@ -99,19 +99,19 @@
       "outputs": [
         "docs/aidlc/1-ideation/scope.md"
       ],
-      "brief": "Read `docs/aidlc/1-ideation/intent.md` and `constraints.md` and write `docs/aidlc/1-ideation/scope.md`: the list of items to build this time, each with an ID AC-n, one sentence on what to build, and which company rule it answers (give the ID); what is explicitly not built; and the items under \"For a person to decide\" in `constraints.md`, copied as they are, with how you suggest deciding each and why. Keep the list short and exact: fewer items is better than vague ones. Then write the delivery tag `docs/aidlc/1-ideation/delivery.json`: one JSON object with the keys name (the delivery's name, at most 16 characters), kind (new app, new feature or fix), size (small, medium or large), line (e-commerce, mobile apps, CRM, supply chain or internal systems) and why (one sentence); it counts in the company's delivery statistics. Also write what is for a person to decide as `docs/aidlc/1-ideation/questions.json`: `{\"questions\": [{\"id\": \"1\", \"q\": \"a one-sentence question\", \"options\": [{\"key\": \"A\", \"text\": \"the option and its cost\"}, {\"key\": \"B\", \"text\": \"...\"}], \"recommend\": \"A\", \"why\": \"one sentence of reasons\"}]}`, with ids matching the numbers in the document, 2 to 4 options per question, and recommend naming the option you suggest; if nothing is for a person to decide write `{\"questions\": []}`. The person chooses one by one at the gate; what they choose is final and is handed to every later role. When you are done the run stops for a person's approval; the person may delete or change items or settle how a conflict is handled, and the person's word wins.",
+      "brief": "讀取 `docs/aidlc/1-ideation/intent.md` 及 `constraints.md`，將本次範圍寫入 `docs/aidlc/1-ideation/scope.md`。逐項附上 ID AC-n、一句實作內容和對應公司規則 ID。明列不做的項目。原樣抄錄 `constraints.md` 的「待人工決定」事項，逐項補上建議及理由。維持清楚精簡，避免含糊項目。再寫交付標籤 `docs/aidlc/1-ideation/delivery.json`，供公司交付統計使用。格式為一個 JSON 物件，鍵為 name（交付名稱，最多 16 字元）、kind（new app、new feature 或 fix）、size（small、medium 或 large）、line（e-commerce、mobile apps、CRM、supply chain 或 internal systems）及 why（一句理由）。另將待人工決定事項寫入 `docs/aidlc/1-ideation/questions.json`，格式為 `{\"questions\": [{\"id\": \"1\", \"q\": \"一句話的問題\", \"options\": [{\"key\": \"A\", \"text\": \"選項及其代價\"}, {\"key\": \"B\", \"text\": \"...\"}], \"recommend\": \"A\", \"why\": \"一句話說明理由\"}]}`。各 id 須對應文件的編號，每題 2 到 4 個選項，recommend 填建議的選項。如無事項待決，寫 `{\"questions\": []}`。當事人在關卡逐題選擇，結果為最終決定，並交給之後的每個角色。 完成後執行會暫停等待人工核准。當事人可刪改項目或決定如何處理衝突，一律以其決定為準。 請用繁體中文（臺灣用語）回覆並撰寫文件。",
       "questions": "docs/aidlc/1-ideation/questions.json"
     },
     {
       "key": "architect",
-      "title": "Architect",
+      "title": "架構設計",
       "icon": "architect",
       "member": "aidlc-architect-agent",
       "aidlc_agent": "aidlc-architect-agent",
       "model": "claude-opus-5.5",
       "phase": "inception",
-      "stage": "2.8 Interface agreement · Assignment",
-      "mission": "Define the interfaces and the shape of the pages, and give the development roles their directories",
+      "stage": "2.8 介面協議 · 分工",
+      "mission": "定義介面和頁面的形式，分配各開發角色的目錄",
       "depends_on": [
         "scope"
       ],
@@ -123,17 +123,17 @@
         "docs/aidlc/2-inception/interfaces.md",
         "docs/aidlc/2-inception/ownership.json"
       ],
-      "brief": "Read the scope list (where a person's approval note differs, the person's wins) and the README's \"Company template conventions\" section. Write `docs/aidlc/2-inception/architecture.md` (which pages, which endpoints, which data, which file under `server/data/` the data is copied to from the knowledge base, and where each item of the scope list lands) and `interfaces.md` (for each endpoint: method, path, request, success and error responses; for each page: the page name, the shape of the `render(state)` state, and the `data-*` attributes the tests need). Then write the assignment file `docs/aidlc/2-inception/ownership.json` in this format: `{\"roles\": {\"backend\": [\"server/routes/**\", \"server/data/**\"], \"frontend\": [\"web/pages/**\", \"web/styles/**\", \"web/motion/**\"], \"mobile\": []}, \"test_areas\": {\"server\": \"backend\", \"web\": \"frontend\"}}`. In roles use only the keys backend, frontend and mobile, each with the directories it may change; this template has no Android app, so give mobile an empty list (it will be skipped); always write server and web in test_areas (the company checks and the test file names use them to assign work to roles). Write documents only, no code."
+      "brief": "讀取範圍清單（若與人工核准備註有異，以備註為準）和 README 的「Company template conventions」。撰寫 `docs/aidlc/2-inception/architecture.md`，說明頁面、端點、資料、從知識庫複製資料至 `server/data/` 的檔案位置，以及每項範圍的對應成果。另寫 `interfaces.md`，列出每個端點的方法、路徑、請求、成功及錯誤回應，以及各頁面的名稱、`render(state)` 的狀態格式和測試所需的 `data-*` 屬性。接著依下列格式寫分工檔 `docs/aidlc/2-inception/ownership.json`：`{\"roles\": {\"backend\": [\"server/routes/**\", \"server/data/**\"], \"frontend\": [\"web/pages/**\", \"web/styles/**\", \"web/motion/**\"], \"mobile\": []}, \"test_areas\": {\"server\": \"backend\", \"web\": \"frontend\"}}`。roles 只能用 backend、frontend 和 mobile 作為鍵，值是該角色可改的目錄。此範本無 Android 應用程式，因此 mobile 留空清單，系統便會略過。test_areas 固定填 server 和 web，公司檢查及測試檔名會依此分派。只寫文件，不寫程式碼。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "designer",
-      "title": "UI design",
+      "title": "介面設計",
       "icon": "designer",
       "member": "aidlc-design-agent",
       "aidlc_agent": "aidlc-design-agent",
       "phase": "inception",
-      "stage": "2.5 UI refinement",
-      "mission": "Design the pages with the company's components and brand style",
+      "stage": "2.5 細化介面",
+      "mission": "用公司元件及品牌樣式設計頁面",
       "depends_on": [
         "architect"
       ],
@@ -143,17 +143,17 @@
       "outputs": [
         "docs/aidlc/2-inception/design.md"
       ],
-      "brief": "First look up the brand standard and the frontend engineering standard in the knowledge base. From the scope list and the pages in `interfaces.md`, write `docs/aidlc/2-inception/design.md`: for each page its layout, which of the site-wide components the README lists it uses, its copy (in the tone BR-5 asks for), and the three states loading, empty and error; use only the brand variables in `tokens.css` for colour. One page at most, no code."
+      "brief": "先到知識庫查品牌標準和前端工程標準。依範圍清單及 `interfaces.md` 的頁面，撰寫 `docs/aidlc/2-inception/design.md`，列出每頁的版面、選用哪些 README 列出的全站元件、依 BR-5 語氣撰寫的文案，以及 loading、empty、error 三種狀態。色彩只用 `tokens.css` 的品牌變數。最多一頁，不寫程式碼。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "pm",
-      "title": "Requirements",
+      "title": "需求",
       "icon": "pm",
       "member": "aidlc-product-agent",
       "aidlc_agent": "aidlc-product-agent",
       "phase": "inception",
-      "stage": "2.3 Requirements analysis · Build start gate",
-      "mission": "Write the scope as acceptance criteria, and put the start-phase results together for a person to approve",
+      "stage": "2.3 需求分析 · 建置核准關卡",
+      "mission": "將範圍寫成驗收條件，整合規劃階段成果供人工核准",
       "depends_on": [
         "architect",
         "designer"
@@ -165,21 +165,21 @@
       "outputs": [
         "docs/aidlc/2-inception/acceptance.md"
       ],
-      "brief": "Read the scope list, `architecture.md`, `interfaces.md`, `ownership.json` and `design.md`, and write `docs/aidlc/2-inception/acceptance.md`: write each item of the scope as an acceptance criterion (keep the AC-n IDs), say how to verify it (which endpoint to call, what to look at on the page) and which company rule it answers; say whether a machine checks it or a person looks. Every note a person added at a gate must have an acceptance criterion. One page at most. Then collect what a person has to decide from the inception stage (architecture, interfaces, assignment, design and your acceptance criteria): the items earlier documents marked \"for a person to decide\" or \"to be confirmed\", and the conflicts you found, into `docs/aidlc/2-inception/questions.json`: `{\"questions\": [{\"id\": \"1\", \"q\": \"a one-sentence question\", \"options\": [{\"key\": \"A\", \"text\": \"the option and its cost\"}, {\"key\": \"B\", \"text\": \"...\"}], \"recommend\": \"A\", \"why\": \"one sentence of reasons\"}]}`, with ids matching the numbers in the document, 2 to 4 options per question, and recommend naming the option you suggest; if nothing is for a person to decide write `{\"questions\": []}`. The person chooses one by one at the gate; what they choose is final and is handed to every later role. When you are done the run stops: at the \"Build start\" gate the person reads all the documents of this stage and approves, and only then do the code and the checks start.",
+      "brief": "讀取範圍清單、`architecture.md`、`interfaces.md`、`ownership.json` 和 `design.md`。將範圍逐項寫成 `docs/aidlc/2-inception/acceptance.md` 的驗收條件，保留 AC-n ID，註明驗證方式（呼叫哪個端點、頁面上看什麼）和對應公司規則，並說明由程式檢查或人工查驗。關卡補充的每則備註都須有驗收條件。最多一頁。彙整規劃階段（架構、介面、分工、設計及驗收條件）待人工決定的事項，包括前面的文件標記「待人工決定」或「待確認」的項目及發現的衝突，寫入 `docs/aidlc/2-inception/questions.json`，格式為 `{\"questions\": [{\"id\": \"1\", \"q\": \"一句話的問題\", \"options\": [{\"key\": \"A\", \"text\": \"選項及其代價\"}, {\"key\": \"B\", \"text\": \"...\"}], \"recommend\": \"A\", \"why\": \"一句話說明理由\"}]}`。各 id 須對應文件的編號，每題 2 到 4 個選項，recommend 填建議的選項。如無事項待決，寫 `{\"questions\": []}`。當事人在關卡逐題選擇，結果為最終決定，並交給之後的每個角色。 完成後執行會暫停。當事人在「開始建置」關卡讀完本階段的所有文件並核准後，才開始實作和檢查。 請用繁體中文（臺灣用語）回覆並撰寫文件。",
       "gate": "human",
-      "gate_label": "Build start",
+      "gate_label": "開始建置",
       "questions": "docs/aidlc/2-inception/questions.json"
     },
     {
       "key": "compliance",
-      "title": "Compliance & security",
+      "title": "合規與安全",
       "icon": "compliance",
       "member": "aidlc-devsecops-agent",
       "aidlc_agent": "aidlc-compliance-agent,aidlc-devsecops-agent",
       "model": "claude-opus-5.5",
       "phase": "construction",
-      "stage": "3.2 Non-functional requirements → checks",
-      "mission": "Turn the company rules that apply to the scope into checks a machine can judge: red first, then green",
+      "stage": "3.2 非功能需求 → 檢查",
+      "mission": "將適用的公司規則轉成可自動判斷的檢查，先失敗再通過",
       "depends_on": [
         "architect",
         "pm"
@@ -191,17 +191,17 @@
       "outputs": [
         "docs/aidlc/3-construction/compliance.md"
       ],
-      "brief": "Read `constraints.md`, the scope list (a person's approval note wins) and `interfaces.md`, and look up the original text of the standards that apply in the knowledge base. `tests/enterprise/` already holds the checks the company issues (see its README and file names: FE-1/2/4, UX-2, BR-1 and PII-1 are already covered), so do not write those again. Write the remaining applicable rules that a machine can judge as checks `tests/comp-<area>-<topic>.test.js` (take the area name from test_areas in ownership.json: server or web; ES modules, `node:test`; for endpoints use `startServer` from `tests/enterprise/_lib.js` and call `close()` when done; for pages import and call `render` directly), starting each test name with the rule ID, six tests at most. The implementation is not written yet, so red is correct. Then write one page `docs/aidlc/3-construction/compliance.md`: which check covers each applicable rule, and which rules only a person can judge. When you are done run `node tests/enterprise/_run.cjs comp-` to confirm they run (red is fine)."
+      "brief": "閱讀 `constraints.md`、範圍清單（以人工核准備註為準）和 `interfaces.md`，再到知識庫查適用標準的原文。`tests/enterprise/` 已有公司提供的檢查（見其 README 和檔名，FE-1/2/4、UX-2、BR-1 和 PII-1 已涵蓋），請勿重複撰寫。將其餘適用且可自動判斷的規則寫成 `tests/comp-<area>-<topic>.test.js`（區域名稱依 ownership.json 的 test_areas，填 server 或 web，採 ES 模組和 `node:test`）。端點測試用 `tests/enterprise/_lib.js` 的 `startServer`，用完呼叫 `close()`。頁面測試直接匯入並呼叫 `render`。每個測試名稱以規則 ID 開頭，最多六項。此時尚未實作，測試失敗是預期結果。另寫一頁 `docs/aidlc/3-construction/compliance.md`，指出各適用規則對應哪項檢查，以及哪些只能人工判斷。完成後執行 `node tests/enterprise/_run.cjs comp-` 確認可執行（測試可失敗）。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "tester",
-      "title": "Testing",
+      "title": "測試",
       "icon": "tester",
       "member": "aidlc-quality-agent",
       "aidlc_agent": "aidlc-quality-agent",
       "phase": "construction",
-      "stage": "3.6 Build & test",
-      "mission": "Write tests from the acceptance criteria",
+      "stage": "3.6 建置與測試",
+      "mission": "依驗收條件撰寫測試",
       "depends_on": [
         "pm"
       ],
@@ -211,34 +211,34 @@
       "outputs": [
         "tests/"
       ],
-      "brief": "Write tests from `acceptance.md` and `interfaces.md` as `tests/ac-<area>-<topic>.test.js` (take the area name from test_areas in ownership.json: server or web; ES modules, `node:test`; for endpoints use `startServer` from `tests/enterprise/_lib.js`, start one per case and call `close()` in `finally`; for pages import `web/pages/<page name>.js` and call `render(state)`). Pick the most important ACs, one test each, starting the test name with the AC number, twelve tests at most; every note a person added at a gate must be covered. The implementation is not written yet, so red is correct; do not write an implementation to check your tests. When you are done run `node tests/enterprise/_run.cjs ac-` to confirm they run, then commit."
+      "brief": "依 `acceptance.md` 和 `interfaces.md` 撰寫 `tests/ac-<area>-<topic>.test.js`（區域名稱依 ownership.json 的 test_areas，填 server 或 web，採 ES 模組和 `node:test`）。端點用 `tests/enterprise/_lib.js` 的 `startServer`，每個測試案例單獨啟動，並在 `finally` 呼叫 `close()`。頁面則匯入 `web/pages/<page name>.js` 並呼叫 `render(state)`。挑最重要的驗收條件各寫一項測試，名稱以 AC 編號開頭，最多十二項。每項人工關卡的補充備註都須涵蓋。功能尚未實作，失敗是預期結果，勿加實作來測試你的測試。完成後執行 `node tests/enterprise/_run.cjs ac-` 確認可執行，再提交。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "backend",
-      "title": "Backend",
+      "title": "後端",
       "icon": "backend",
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "3.5 Code generation",
-      "mission": "APIs and data",
+      "stage": "3.5 程式碼產生",
+      "mission": "API 及資料",
       "depends_on": [
         "architect",
         "compliance"
       ],
       "writable_from": "ownership",
       "outputs": [],
-      "brief": "Implement the endpoints in `server/routes/` as `interfaces.md` says (the format is in the note at the top of `server/routes/index.js`); take the data you need from the knowledge base and copy it unchanged into `server/data/`, at the path the knowledge base's description document gives (use `cp`, do not change the content). Look up the standards the task lists in the knowledge base, and put the rule IDs in code comments and commit messages. Fix the checks whose file names put them in your area (server): `tests/enterprise/*-server-*`, `tests/comp-server-*`, `tests/ac-server-*`. When you are done run `node tests/enterprise/_run.cjs server-` to confirm they are all green."
+      "brief": "依 `interfaces.md` 在 `server/routes/` 實作端點（格式見 `server/routes/index.js` 開頭的說明）。將所需的知識庫資料依說明文件指定路徑原樣複製到 `server/data/`（用 `cp`，不改內容）。查閱任務列出的知識庫標準，並在程式碼註解和提交訊息標明規則 ID。修好檔名屬於 server 的檢查：`tests/enterprise/*-server-*`、`tests/comp-server-*`、`tests/ac-server-*`。完成後執行 `node tests/enterprise/_run.cjs server-` 確認全數通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "frontend",
-      "title": "Web",
+      "title": "網頁",
       "icon": "frontend",
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "3.5 Code generation",
-      "mission": "Pages",
+      "stage": "3.5 程式碼產生",
+      "mission": "頁面",
       "depends_on": [
         "architect",
         "designer",
@@ -246,7 +246,7 @@
       ],
       "writable_from": "ownership",
       "outputs": [],
-      "brief": "Write the pages `web/pages/<page name>.js` (`render` / `mount`, see the README's \"Page conventions\") and `web/styles/<page name>.css` as `interfaces.md` and `design.md` say, and register them in `web/pages/index.js`; you may replace the template's placeholder home page. Use the site-wide components the README lists, use only the variables in `tokens.css` for colour, and show personal data as the personal data display standard says. Fix the checks whose file names put them in your area (web): `tests/enterprise/*-web-*`, `tests/comp-web-*`, `tests/ac-web-*`. When you are done run `node tests/enterprise/_run.cjs web-` to confirm they are all green."
+      "brief": "依 `interfaces.md` 和 `design.md` 撰寫頁面 `web/pages/<page name>.js`（`render` / `mount` 見 README 的「Page conventions」）及 `web/styles/<page name>.css`，並在 `web/pages/index.js` 註冊。可取代範本首頁。選用 README 列出的全站元件，色彩只用 `tokens.css` 的變數，並依個資顯示標準呈現。修好檔名屬於 web 的檢查：`tests/enterprise/*-web-*`、`tests/comp-web-*`、`tests/ac-web-*`。完成後執行 `node tests/enterprise/_run.cjs web-` 確認全數通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "mobile",
@@ -255,8 +255,8 @@
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "3.5 Code generation",
-      "mission": "The Android app (starts only if the assignment gives it directories)",
+      "stage": "3.5 程式碼產生",
+      "mission": "Android 應用程式（分配到目錄時才開始）",
       "depends_on": [
         "architect",
         "designer",
@@ -264,18 +264,18 @@
       ],
       "writable_from": "ownership",
       "outputs": [],
-      "brief": "Work only in the directories the assignment file gives you; call the endpoints as `interfaces.md` says, and show personal data as the personal data display standard says. Fix the checks whose file names put them in your area."
+      "brief": "僅在分工檔指定的目錄工作。依 `interfaces.md` 呼叫端點，並依個資顯示標準呈現資料。修好檔名歸屬你負責範圍的檢查。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "reviewer",
-      "title": "Review",
+      "title": "審查",
       "icon": "reviewer",
       "member": "aidlc-architecture-reviewer-agent",
       "aidlc_agent": "aidlc-architecture-reviewer-agent,aidlc-product-lead-agent",
       "model": "claude-opus-5.5",
       "phase": "review",
-      "stage": "Review gate",
-      "mission": "Independent and read-only; checks item by item and sends work back if it needs changes",
+      "stage": "審查關卡",
+      "mission": "獨立且唯讀，逐項檢查，發現需修正處便退回",
       "depends_on": [
         "backend",
         "frontend",
@@ -286,19 +286,19 @@
       "writable": [],
       "outputs": [],
       "gate": "human",
-      "gate_label": "Release",
-      "brief": "You took no part in the development; you look at the result only. First look up in the knowledge base the standards the task lists, then read the scope list (where a person's approval note differs, the person's wins), `acceptance.md` and `git diff` (the command is below). Check item by item: whether each item of the scope is done, whether the company rules that apply are met (personal data, frontend engineering, brand), and count the tests that fail on the test wall into your verdict. On the first line of your reply write `DONE: ready to deliver` or `DONE: changes needed: <one sentence>`. Below it, number each issue that needs a change separately as F-1, F-2, ...: which rule it breaks, the file and line, the evidence (the code itself), how to fix it, and who owns it (write a line such as `Send back: Backend`); when you let it through, also list 2 or 3 \"non-blocking risk notes\". What a person decided in the scope is not a problem. The owner will read your report at the release gate and decide whether to approve the release or send it back."
+      "gate_label": "發佈",
+      "brief": "你未參與開發，只審查成果。先查知識庫裡任務列出的標準，再讀範圍清單（若與人工核准備註有異，以備註為準）、`acceptance.md` 和 `git diff`（指令在下方）。逐項確認是否實作、符合適用公司規則（個資、前端工程、品牌），並把測試牆上的失敗測試納入判定。回覆第一行填 `DONE: ready to deliver` 或 `DONE: changes needed: <one sentence>`，後者的理由用繁體中文。將需修正的問題分開編號 F-1、F-2、……，各附違反的規則、檔案和行號、證據（程式碼原文）、修法及負責角色（例如另起一行寫 `Send back: backend`）。若通過審查，另列兩到三則可放行的風險備註。人工已在範圍定案的事項無須當成問題。擁有者會在發佈關卡讀取報告，決定核准或退回。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "ops",
-      "title": "Deploy",
+      "title": "部署",
       "icon": "deploy",
       "member": "aidlc-pipeline-deploy-agent",
       "aidlc_agent": "aidlc-pipeline-deploy-agent",
       "phase": "operation",
-      "stage": "4.1 Deploy pipeline · 4.3 Deploy execution",
-      "mission": "Deploy to this machine",
-      "assignment": "Deploy to 127.0.0.1:8085",
+      "stage": "4.1 部署管線 · 4.3 執行部署",
+      "mission": "部署到本機",
+      "assignment": "部署到 127.0.0.1:8085",
       "depends_on": [
         "reviewer"
       ],
@@ -315,17 +315,17 @@
         "health": "/",
         "ttl_min": 240
       },
-      "brief": "Write the deployment config `deploy/local.json`: `{ \"port\": 8085, \"health\": \"/\" }` (the port and the health check path; if there are endpoints, the health check may be a GET endpoint that takes no parameters), and a one-page deployment record `docs/aidlc/4-operation/deploy.md`: how to start, the health check, and rollback (stop the process, go back to the previous commit). Smoke-test once on a free port: `PORT=18085 node server/server.js &`, and when `curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:18085/` returns 200, stop it. Do not use 8085: after you commit, the pipeline (the orchestrator) deploys with your config to 127.0.0.1:8085, and the deployment counts as successful only when the health check returns 200; if it fails, the reason is sent back to you."
+      "brief": "撰寫部署設定 `deploy/local.json`：`{ \"port\": 8085, \"health\": \"/\" }`（連接埠和健康檢查路徑，有端點時可用不需參數的 GET 端點），再寫一頁部署紀錄 `docs/aidlc/4-operation/deploy.md`，說明啟動、健康檢查和回復（停止程序，退回上一個提交）。用未占用的連接埠做一次冒煙測試：`PORT=18085 node server/server.js &`。等 `curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:18085/` 回傳 200 後，停止程序。勿使用 8085。提交後部署管線（協調器）會依設定部署至 127.0.0.1:8085，健康檢查回傳 200 才算成功。若失敗，協調器會把原因退回給你。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "knowledge",
-      "title": "Lessons",
+      "title": "經驗回顧",
       "icon": "knowledge",
       "member": "aidlc-product-agent",
       "aidlc_agent": "aidlc-product-agent",
       "phase": "operation",
-      "stage": "4.5 Lessons",
-      "mission": "List the lessons from this delivery worth keeping for next time, for a person to tick",
+      "stage": "4.5 經驗回顧",
+      "mission": "列出本次值得保留的經驗，供人工勾選",
       "depends_on": [
         "ops"
       ],
@@ -336,10 +336,10 @@
         "docs/aidlc/5-knowledge/questions.json"
       ],
       "gate": "human",
-      "gate_label": "Lessons",
+      "gate_label": "經驗回顧",
       "questions": "docs/aidlc/5-knowledge/questions.json",
       "remember": true,
-      "brief": "Read `docs/aidlc/decisions.md` (what the person said and decided at each gate), the issues numbered F-n in the review's report, and why work was sent back this time (see the `[run]` commits in `git log`). Pick the lessons worth passing on to the next delivery, each one sentence that can be followed directly; use the person's own words where you can, and do not rewrite them into stock phrases. If nothing is worth keeping, list none: do not pad. Write `docs/aidlc/5-knowledge/questions.json`: `{\"questions\": [{\"id\": \"1\", \"q\": \"Which lessons from this delivery should be remembered? Ticked ones are saved and read by every later run; unticked ones are not kept.\", \"multi\": true, \"options\": [{\"key\": \"A\", \"text\": \"one lesson\"}, ...], \"why\": \"unticked means not kept\"}]}`, at most 10 lessons, each at most 200 characters. When there are no candidates, write an empty array for `questions`. Do not change any other file."
+      "brief": "讀取 `docs/aidlc/decisions.md`（當事人在各關卡的意見和決定）、審查報告中編號 F-n 的問題，以及本次退回的原因（見 `git log` 內的 `[run]` 提交）。選出值得傳給下次交付的經驗，每項一句且可以直接執行。盡量沿用當事人原話，避免改成套話。若無可保留的項目，清單留空。寫入 `docs/aidlc/5-knowledge/questions.json`：`{\"questions\": [{\"id\": \"1\", \"q\": \"這次交付有哪些經驗應保留？勾選後會儲存，供之後每次執行讀取。未勾選則不保留。\", \"multi\": true, \"options\": [{\"key\": \"A\", \"text\": \"一項經驗\"}, ...], \"why\": \"未勾選則不保留\"}]}`。最多十項，每項最多 200 字元。無候選項時，`questions` 填空陣列。請勿更動其他檔案。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     }
   ]
 }

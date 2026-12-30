@@ -2,7 +2,7 @@
   "name": "agent-rd-team",
   "version": "0.14.0",
   "displayName": "Agent R&D Team",
-  "description": "An AI-DLC agent team for Kiro Crew that works from your company's rules. Give it a requirement: role sessions build it in parallel git worktrees, the app runs your company checks itself, a person decides at the gates, and it deploys locally. It comes with an English example company, a one-click setup, and a real sample delivery you can replay before you spend any model credits.",
+  "description": "Kiro Crew 的 AI-DLC 代理團隊，依公司規範工作。輸入需求後，各角色在自己的 git 工作樹並行開發。應用程式跑公司要求的檢查，由負責人在關卡作決定，再部署到本機。內含範例公司、一鍵設定，以及無須消耗模型點數就能回放的真實交付範例。",
   "author": "JiaDe-Wu",
   "license": "Apache-2.0",
   "tags": [
@@ -13,17 +13,17 @@
     "collaboration"
   ],
   "highlights": [
-    "See it first: load a real Black Friday delivery (5.5 minutes, 9.7 credits, 38 of 38 company checks) and replay it without spending anything",
-    "One click sets up the example company: its workspace, 14 team members and its rule documents as a knowledge source",
-    "Company rules are plain files in English (pricing, margin, price-adjustment, privacy, security) and the checks that enforce them run in the app, not in the agents",
-    "Roles work in parallel, each in its own git worktree; a person decides at the gates; failed checks go back to the role that owns them",
-    "The checks, the site and git run under Kiro Crew's sandbox",
-    "A live team board, a replay of finished runs and a CTO view that says which numbers are simulated and which are measured"
+    "免費回放黑色星期五活動的真實交付流程（5.5 分鐘、9.7 點、38 項公司檢查全數通過）",
+    "一鍵設定範例公司的工作區、14 位團隊成員，並將規範文件加入知識來源",
+    "公司規範以文字檔儲存，涵蓋定價、毛利、價差補償、隱私與安全。應用程式會依規範跑檢查",
+    "各角色在自己的 git 工作樹並行工作。關卡由負責人決定，檢查失敗時退回給負責的角色",
+    "檢查、網站和 git 都在 Kiro Crew 的沙箱內執行",
+    "即時團隊看板、已完成流程的回放，以及標示模擬值和實測值的 CTO 檢視"
   ],
   "useCases": [
-    "Trying AI-DLC on your own standards: replace the rule documents, the checks and the team file, and keep the app",
-    "Showing a team what a delivery looks like with company rules enforced, and where a person must decide",
-    "Taking a web feature from a requirement to a reviewed local deployment with people at the gates"
+    "替換規範文件、檢查和團隊檔案，以自己的標準試用 AI-DLC",
+    "向團隊展示如何依公司規範完成交付，以及哪些關卡需要人作決定",
+    "從網頁功能需求開始，經過人工審查與核准，完成本機部署"
   ],
   "iconPath": "assets/icon.png",
   "screenshots": [
@@ -37,7 +37,7 @@
   "heroImageDetailDark": "assets/hero-detail-dark.png",
   "links": [
     {
-      "label": "Source and README",
+      "label": "原始碼與 README",
       "url": "https://github.com/JiaDe-Wu/agent-rd-team"
     },
     {
@@ -45,7 +45,7 @@
       "url": "https://github.com/awslabs/aidlc-workflows"
     },
     {
-      "label": "Samples this app comes from",
+      "label": "應用程式參考的範例",
       "url": "https://github.com/aws-samples/sample-ai-for-software-engineering-on-aws"
     }
   ],

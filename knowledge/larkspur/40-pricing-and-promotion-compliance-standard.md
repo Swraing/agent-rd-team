@@ -1,20 +1,20 @@
 ---
-title: Pricing and Promotion Compliance Standard (Larkspur Outfitters)
+title: 定價與促銷合規標準 (Larkspur Outfitters)
 tags: [standard, pricing, promotion, compliance, reference price, spend and save, Black Friday, store]
 ---
 
-# Pricing and Promotion Compliance Standard
+# 定價與促銷合規標準
 
-Written by Legal and the Pricing Compliance group. Applies to every promotion in the official store. Rule IDs are PRC-n; code and tests cite the IDs.
+由 Legal 與 Pricing Compliance 小組撰寫。適用於官方商店的每一項促銷。規則 ID 為 PRC-n;程式碼與測試會引用這些 ID。
 
-This is Larkspur's internal standard, written with the FTC's Guides Against Deceptive Pricing (16 CFR Part 233) in mind. The text of the law governs.
+這是 Larkspur 的內部標準,參考 FTC 的 Guides Against Deceptive Pricing(16 CFR Part 233)而寫。以法律條文為準。
 
-| ID | Rule | Why | Example |
+| ID | 規則 | 原因 | 範例 |
 |---|---|---|---|
-| PRC-1 | The **reference price** (the struck-through "was" price) is always **the lowest price this item sold for in the 7 days before the sale starts** (the 7 days ending the day before the start, both ends included; completed orders only). The system calculates it; Operations cannot type it in. With no sale in those 7 days it is the regular price. | Comparing with an inflated "was" price is the textbook deceptive-pricing case | The down sleeping bag's regular price is $349, but it sold at $299 on Nov 23: the reference price is $299. A reference price of $349 is not allowed |
-| PRC-2 | Every reference price on a page says what it is: "Lowest price in the 7 days before the sale". A struck-through number alone is not enough. | Shoppers should know what they are being compared with | Passes: ~~$299~~ "Lowest price in the 7 days before the sale". Fails: ~~$299~~ on its own |
-| PRC-3 | Spend-and-save rules are written in full: the threshold and the amount ("$30 off every $300"), whether it stacks with discounts, whether it stacks with coupons. Never just "huge savings" or "lowest prices anywhere". | An unclear condition is also misleading | Passes: "$30 off every $300. Stacks with discounts. Does not stack with coupons." Fails: "Unbeatable savings!" |
-| PRC-4 | Sale times come from **server time**. Countdowns run on the time the server gives, not the shopper's computer clock. Before the sale starts or after it ends nothing can be sold at the sale price. | "Limited time" has to be true | A cart quote before the sale is live returns `409 not_live` |
-| PRC-5 | A sale goes through the **pre-launch check** before it goes live: the reference price, the final price, the margin floor (Margin and Pricing Rules) and the price-adjustment payouts (Price-Adjustment Guarantee Rules) are calculated and shown to a person; a sale that does not pass cannot launch. | Once live, the prices are a promise to every shopper | A sale with an item below the margin floor gets `409 blocked` and the reasons |
+| PRC-1 | **參考價格**(劃掉的「原價」)一律為**該商品在特賣開始前 7 天內的最低成交價**(7 天止於開始前一天,頭尾都含;只計已完成的訂單)。由系統計算,Operations 不能手動輸入。若這 7 天內沒有特賣,則為正常售價。 | 與灌水的「原價」比較是典型的不實定價案例 | 羽絨睡袋的正常售價為 $349,但 11 月 23 日曾以 $299 售出:參考價格為 $299。不允許使用 $349 作為參考價格 |
+| PRC-2 | 頁面上每個參考價格都要說明它是什麼:「Lowest price in the 7 days before the sale」。只有一個劃掉的數字並不足夠。 | 消費者應知道是拿什麼來比較 | 通過:~~$299~~ "Lowest price in the 7 days before the sale"。不通過:單獨的 ~~$299~~ |
+| PRC-3 | 滿額折扣規則要寫完整:門檻與金額(「$30 off every $300」)、是否可與折扣疊加、是否可與優惠券疊加。不可只寫「huge savings」或「lowest prices anywhere」。 | 條件不清楚同樣會誤導 | 通過:"$30 off every $300. Stacks with discounts. Does not stack with coupons."。不通過:"Unbeatable savings!" |
+| PRC-4 | 特賣時間以**伺服器時間**為準。倒數計時依伺服器給的時間運行,不看消費者電腦的時鐘。特賣開始前或結束後,不能以特賣價賣出任何東西。 | 「限時」必須是真的 | 特賣尚未上線時的購物車報價回傳 `409 not_live` |
+| PRC-5 | 特賣上線前要通過**上線前檢查**:計算參考價格、最終價格、毛利下限(Margin and Pricing Rules)與價格調整賠付(Price-Adjustment Guarantee Rules),並呈現給人員;未通過的特賣不能上線。 | 一旦上線,價格就是對每位消費者的承諾 | 有商品低於毛利下限的特賣會得到 `409 blocked` 與原因 |
 
-The campaign plan states the exact dates this sale uses.
+活動計畫載明這場特賣使用的確切日期。

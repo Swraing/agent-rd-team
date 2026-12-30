@@ -24,8 +24,8 @@ ROSTER = ("aidlc-product-agent", "aidlc-design-agent", "aidlc-architect-agent", 
 
 
 # what each official scope is for, in the words a person would use
-SCOPE_TEXT = {"mvp": "first version of a new product", "feature": "add a feature to an existing system", "bugfix": "fix a defect",
-              "poc": "proof of concept", "enterprise": "enterprise delivery", "security-patch": "security patch", "migration": "migration"}
+SCOPE_TEXT = {"mvp": "全新產品的第一版", "feature": "為現有系統新增功能", "bugfix": "修正缺陷",
+              "poc": "概念驗證", "enterprise": "企業交付", "security-patch": "安全修補", "migration": "移轉"}
 
 
 def _hit(word: str, text: str) -> bool:
@@ -96,11 +96,11 @@ def route(requirement: str, team_dir: Path = TEAM_DIR) -> dict[str, Any]:
             hits.append((t["priority"], t["file"], t, matched))
     if hits:
         _, _, pick, matched = min(hits, key=lambda h: (h[0], h[1]))
-        why = f"AI-DLC {pick['scope']} flow ({SCOPE_TEXT.get(pick['scope'], pick['scope'])})"
+        why = f"AI-DLC {pick['scope']} 流程（{SCOPE_TEXT.get(pick['scope'], pick['scope'])}）"
     else:
         pick = next((t for t in found if t["fallback"]), found[0] if found else None)
         matched = []
-        why = f"AI-DLC {pick['scope']} flow ({SCOPE_TEXT.get(pick['scope'], pick['scope'])})" if pick else "No team available"
+        why = f"AI-DLC {pick['scope']} 流程（{SCOPE_TEXT.get(pick['scope'], pick['scope'])}）" if pick else "沒有可用的團隊"
     others = [{"file": t["file"], "name": t["name"], "scope": t["scope"], "matched": m} for _, _, t, m in sorted(hits, key=lambda h: (h[0], h[1]))
               if pick is None or t["file"] != pick["file"]]
     custom = sorted({r["member"] for t in found for r in t["roles"] if r["member"] and r["member"] not in ROSTER})

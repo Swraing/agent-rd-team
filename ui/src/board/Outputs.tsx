@@ -21,7 +21,7 @@ export interface OutputsTarget {
   tab?: OutputsTab | null
 }
 
-const TAB_LABEL: Record<OutputsTab, string> = { files: 'Output files', reply: 'Its reply', task: 'Task it got', calls: 'What it did', site: 'Site' }
+const TAB_LABEL: Record<OutputsTab, string> = { files: '產出檔案', reply: '回覆', task: '收到的任務', calls: '操作記錄', site: '網站' }
 
 export function tabsFor(role: string, writable: boolean): OutputsTab[] {
   if (role === PRODUCT) return ['site', 'files']
@@ -38,25 +38,25 @@ export function OutputsDrawer({ api, run, target, onTarget, onClose }: { api: Ap
     const next = order[at + d]
     if (next) onTarget({ role: next })
   }
-  const title = target.role === PRODUCT ? 'Whole product' : (run.roles[index]?.title ?? target.role)
+  const title = target.role === PRODUCT ? '完整產品' : (run.roles[index]?.title ?? target.role)
   return (
     <div className="kt-drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="kt-drawer" role="dialog" aria-modal="true" aria-label={`Output of ${title}`} data-testid="kt-outputs">
+      <aside className="kt-drawer" role="dialog" aria-modal="true" aria-label={`產出： ${title}`} data-testid="kt-outputs">
         <div className="kt-drawer-top">
-          <h2>Output of each step</h2>
+          <h2>各步驟的產出</h2>
           <span className="kt-dim">{run.title}</span>
           <span className="kt-grow" />
-          <button type="button" className="kt-btn" onClick={() => step(-1)} disabled={at <= 0} aria-label="Previous step">
-            ‹ Previous step
+          <button type="button" className="kt-btn" onClick={() => step(-1)} disabled={at <= 0} aria-label="上一步">
+            ‹ 上一步
           </button>
-          <button type="button" className="kt-btn" onClick={() => step(1)} disabled={at < 0 || at >= order.length - 1} aria-label="Next step">
-            Next step ›
+          <button type="button" className="kt-btn" onClick={() => step(1)} disabled={at < 0 || at >= order.length - 1} aria-label="下一步">
+            下一步 ›
           </button>
-          <button ref={closeRef} type="button" className="kt-btn" onClick={onClose} aria-label="Close outputs">
+          <button ref={closeRef} type="button" className="kt-btn" onClick={onClose} aria-label="關閉產出">
             ✕
           </button>
         </div>
-        <nav className="kt-steps" aria-label="Each step of the team">
+        <nav className="kt-steps" aria-label="團隊的各個步驟">
           {run.roles.map((l, i) => (
             <button key={l.key} type="button" className={`kt-step tone-${laneMeta(l).tone}${l.key === target.role ? ' is-on' : ''}`} aria-current={l.key === target.role ? 'step' : undefined} onClick={() => onTarget({ role: l.key })} title={laneMeta(l).label}>
               <span className="kt-step-n">{i + 1}</span>
@@ -66,12 +66,12 @@ export function OutputsDrawer({ api, run, target, onTarget, onClose }: { api: Ap
           ))}
           <button type="button" className={`kt-step is-product${target.role === PRODUCT ? ' is-on' : ''}`} aria-current={target.role === PRODUCT ? 'step' : undefined} onClick={() => onTarget({ role: PRODUCT })}>
             <span aria-hidden="true">📦</span>
-            <span>Whole product</span>
+            <span>完整產品</span>
           </button>
         </nav>
         {run.imported && (
           <p className="kt-banner" role="note">
-            This run was imported from "{run.imported.from}" and carries only the run record: each member's task, reply and what it did are here, but which files changed and their contents can only be seen on the original Mac.
+            這次執行是從「{run.imported.from}」匯入的，只有執行記錄。你可以查看各成員的任務、回覆及操作，檔案變更與內容須在原本的 Mac 查看。
           </p>
         )}
         <RolePane key={target.role} api={api} run={run} target={target} />
@@ -85,8 +85,8 @@ export function OutputsDrawer({ api, run, target, onTarget, onClose }: { api: Ap
 export function OpenSession({ slot, title }: { slot: string; title: string }) {
   const { openChat } = useChatLauncher()
   return (
-    <button type="button" className="kt-btn is-primary" onClick={() => openChat({ slotKey: slot, autoSend: false })} title={`"${title} agent" is a session in Kiro Crew: you can see every step and type into it directly`}>
-      Open session in Crew
+    <button type="button" className="kt-btn is-primary" onClick={() => openChat({ slotKey: slot, autoSend: false })} title={`"${title} 代理」是 Kiro Crew 的工作階段，你可查看每個步驟並直接輸入訊息。`}>
+      在 Crew 開啟工作階段
     </button>
   )
 }
@@ -128,26 +128,26 @@ function RolePane({ api, run, target }: { api: AppApi; run: RunDetail; target: O
           <span className="kt-pane-emoji" aria-hidden="true">
             <RoleIcon role={product ? 'product' : lane?.icon || lane?.key} size={26} />
           </span>
-          <h3>{product ? 'Whole product' : `Output of ${lane?.title ?? role}`}</h3>
+          <h3>{product ? '完整產品' : `產出： ${lane?.title ?? role}`}</h3>
           <span className={`kt-pill tone-${meta.tone}`}>{meta.label}</span>
           {data?.branch && (
-            <code className="kt-dim" title={data.base ? `Compared with ${data.base}` : undefined}>
+            <code className="kt-dim" title={data.base ? `比較基準 ${data.base}` : undefined}>
               {data.branch}
               {data.head ? ` @ ${data.head}` : ''}
             </code>
           )}
         </div>
-        {lane && <p className="kt-dim kt-pane-scope">{lane.writable.length ? `May write: ${lane.writable.join(', ')}` : 'Read only: changes no files'}</p>}
+        {lane && <p className="kt-dim kt-pane-scope">{lane.writable.length ? `可寫入： ${lane.writable.join(', ')}` : '唯讀，不會修改檔案'}</p>}
         {(data?.folder || lane?.session) && (
           <div className="kt-pane-folder">
             {lane?.session && <OpenSession slot={lane.session} title={lane.title} />}
             {data?.folder && <FolderActions api={api} run={run.id} role={product ? null : role} path={data.folder} />}
           </div>
         )}
-        <div className="kt-tabs" role="tablist" aria-label="What to view">
+        <div className="kt-tabs" role="tablist" aria-label="要查看的項目">
           {tabs.map((t) => (
             <button key={t} type="button" role="tab" className="kt-tab" aria-selected={tab === t} onClick={() => setTab(t)}>
-              {t === 'reply' && !lane?.writable.length ? 'Review report' : TAB_LABEL[t]}
+              {t === 'reply' && !lane?.writable.length ? '審查報告' : TAB_LABEL[t]}
               {t === 'files' && data ? <sub>{data.files.length}</sub> : null}
             </button>
           ))}
@@ -156,10 +156,10 @@ function RolePane({ api, run, target }: { api: AppApi; run: RunDetail; target: O
       <div className="kt-pane-body" role="tabpanel">
         {err && (
           <p className="kt-error" role="alert">
-            Could not read: {err}
+            無法讀取： {err}
           </p>
         )}
-        {!data && !err && <p className="kt-dim">Reading…</p>}
+        {!data && !err && <p className="kt-dim">讀取中…</p>}
         {data && tab === 'files' && <FilesTab api={api} run={run} data={data} initial={target.path ?? null} />}
         {data && (tab === 'reply' || tab === 'task' || tab === 'calls') && <AttemptTab data={data} tab={tab} />}
         {tab === 'site' && <SiteTab api={api} run={run} />}
@@ -185,7 +185,7 @@ function FilesTab({ api, run, data, initial }: { api: AppApi; run: RunDetail; da
     if (!sel && files[0]) setSel(files[0].path)
   }, [files, sel])
   const owners = useMemo(() => new Map(run.roles.map((l) => [l.key, l])), [run.roles])
-  if (!files.length) return <p className="kt-dim">{data.role === PRODUCT ? 'No changes merged into the run branch yet.' : 'It has not committed any files yet.'}</p>
+  if (!files.length) return <p className="kt-dim">{data.role === PRODUCT ? '還沒有變更合併到執行分支。' : '尚未提交檔案。'}</p>
   const outputs = files.filter((f) => f.output)
   const others = files.filter((f) => !f.output)
   const row = (f: OutputFile) => {
@@ -212,13 +212,13 @@ function FilesTab({ api, run, data, initial }: { api: AppApi; run: RunDetail; da
       <div className="kt-flist">
         {outputs.length > 0 && (
           <>
-            <p className="kt-flist-h">{data.role === PRODUCT ? 'Agreed outputs' : 'What it agreed to deliver'}</p>
+            <p className="kt-flist-h">{data.role === PRODUCT ? '約定產出' : '承諾的交付項目'}</p>
             <ul>{outputs.map(row)}</ul>
           </>
         )}
         {others.length > 0 && (
           <>
-            <p className="kt-flist-h">{outputs.length ? 'Other changes' : 'Changed files'}</p>
+            <p className="kt-flist-h">{outputs.length ? '其他變更' : '已變更的檔案'}</p>
             <ul>{others.map(row)}</ul>
           </>
         )}
@@ -258,15 +258,15 @@ function FileViewer({ api, run, role, path, head, file }: { api: AppApi; run: Ru
         <span className="kt-grow" />
         {markdown && (
           <button type="button" className="kt-btn is-small" aria-pressed={md === 'source'} onClick={() => setMd((m) => (m === 'rendered' ? 'source' : 'rendered'))}>
-            Source
+            來源
           </button>
         )}
-        <div className="kt-seg" role="group" aria-label="View content or changes">
+        <div className="kt-seg" role="group" aria-label="查看內容或變更">
           <button type="button" className="kt-btn is-small" aria-pressed={view === 'content'} onClick={() => setView('content')} disabled={file?.status === 'D'}>
-            Content
+            內容
           </button>
           <button type="button" className="kt-btn is-small" aria-pressed={view === 'diff'} onClick={() => setView('diff')}>
-            Changes
+            變更
           </button>
         </div>
       </div>
@@ -276,9 +276,9 @@ function FileViewer({ api, run, role, path, head, file }: { api: AppApi; run: Ru
             {err}
           </p>
         )}
-        {!got && !err && <p className="kt-dim kt-pad">Reading…</p>}
-        {got && got.binary && <p className="kt-dim kt-pad">Binary file; content not shown</p>}
-        {got && !got.binary && !got.text && <p className="kt-dim kt-pad">{view === 'diff' ? 'No changes' : 'Empty file'}</p>}
+        {!got && !err && <p className="kt-dim kt-pad">讀取中…</p>}
+        {got && got.binary && <p className="kt-dim kt-pad">二進位檔案，無法顯示內容</p>}
+        {got && !got.binary && !got.text && <p className="kt-dim kt-pad">{view === 'diff' ? '沒有變更' : '空檔案'}</p>}
         {got && !got.binary && got.text && (markdown && md === 'rendered' ? (
           <div className="kt-md msg-content">
             <MarkdownRenderer content={got.text} />
@@ -286,7 +286,7 @@ function FileViewer({ api, run, role, path, head, file }: { api: AppApi; run: Ru
         ) : (
           <CodeLines text={got.text} diff={view === 'diff'} />
         ))}
-        {got?.truncated && <p className="kt-dim kt-pad">Only the first 300 KB is shown</p>}
+        {got?.truncated && <p className="kt-dim kt-pad">僅顯示前 300 KB</p>}
       </div>
     </div>
   )
@@ -320,15 +320,15 @@ function CodeLines({ text, diff }: { text: string; diff: boolean }) {
 function AttemptTab({ data, tab }: { data: RoleOutput; tab: 'reply' | 'task' | 'calls' }) {
   const [n, setN] = useState<number | null>(null)
   const atts = data.attempts
-  if (!atts.length) return <p className="kt-dim">It has not started yet.</p>
+  if (!atts.length) return <p className="kt-dim">尚未開始。</p>
   const att = atts.find((a) => a.n === n) ?? atts[atts.length - 1]
   return (
     <div className="kt-attempt">
       {atts.length > 1 && (
-        <div className="kt-rounds" role="group" aria-label="Which round">
+        <div className="kt-rounds" role="group" aria-label="選擇輪次">
           {atts.map((a) => (
             <button key={a.n} type="button" className="kt-btn is-small" aria-pressed={a.n === att.n} onClick={() => setN(a.n)}>
-              Round {a.n}{a.label ? ` · ${a.label}` : a.kind === 'work' ? ' · start' : ''}
+              輪次 {a.n}{a.label ? ` · ${a.label}` : a.kind === 'work' ? ' · start' : ''}
             </button>
           ))}
         </div>
@@ -345,20 +345,20 @@ function AttemptMeta({ att }: { att: OutputAttempt }) {
   const took = att.started && att.ended ? fmtClock(att.ended - att.started) : null
   return (
     <p className="kt-dim kt-attempt-meta">
-      {att.live ? 'Still working' : took ? `Time ${took}` : 'Did not run'}
-      {att.calls.length > 0 && ` · ${att.calls.length} tool call${att.calls.length === 1 ? '' : 's'}`}
-      {att.credits !== null && ` · ${att.credits.toFixed(1)} credits`}
-      {att.agent && <span className="kt-mono"> · KiroCrew sub-agent {att.agent}</span>}
+      {att.live ? '還在執行' : took ? `耗時 ${took}` : '未執行'}
+      {att.calls.length > 0 && ` · ${att.calls.length} 次工具呼叫`}
+      {att.credits !== null && ` · ${att.credits.toFixed(1)} 點數`}
+      {att.agent && <span className="kt-mono"> · Kiro Crew 子代理 {att.agent}</span>}
     </p>
   )
 }
 
 function Reply({ att }: { att: OutputAttempt }) {
-  if (att.error && !att.reply) return <p className="kt-error">Did not succeed: {att.error}</p>
-  if (!att.reply) return <p className="kt-dim">{att.live ? 'It is still working; the reply is not out yet.' : 'No reply was left.'}</p>
+  if (att.error && !att.reply) return <p className="kt-error">未成功： {att.error}</p>
+  if (!att.reply) return <p className="kt-dim">{att.live ? '仍在執行，尚未產生回覆。' : '沒有留下回覆。'}</p>
   return (
     <>
-      {att.error && <p className="kt-error">Did not succeed: {att.error}</p>}
+      {att.error && <p className="kt-error">未成功： {att.error}</p>}
       <div className="kt-md kt-reply msg-content" data-testid="kt-reply">
         <MarkdownRenderer content={att.reply} />
       </div>
@@ -367,10 +367,10 @@ function Reply({ att }: { att: OutputAttempt }) {
 }
 
 function Calls({ att }: { att: OutputAttempt }) {
-  if (!att.calls.length) return <p className="kt-dim">{att.live ? 'No tool calls yet.' : 'No tool calls were recorded.'}</p>
+  if (!att.calls.length) return <p className="kt-dim">{att.live ? '尚無工具呼叫。' : '未記錄任何工具呼叫。'}</p>
   const t0 = att.started ?? att.calls[0].at
   return (
-    <ol className="kt-calls" aria-label="What it did">
+    <ol className="kt-calls" aria-label="操作記錄">
       {att.calls.map((c, i) => (
         <li key={`${c.at}-${i}`}>
           <time className="kt-mono kt-dim">{fmtClock(Math.max(0, c.at - t0))}</time>
@@ -415,32 +415,32 @@ function SiteTab({ api, run }: { api: AppApi; run: RunDetail }) {
       .catch((e) => setErr(errorText(e)))
       .finally(() => setBusy(false))
   }
-  if (!ended) return <p className="kt-dim">The site can only be opened after the run has ended: while it runs, the app merges and runs tests in the run branch directory.</p>
+  if (!ended) return <p className="kt-dim">執行結束後才能開啟網站。執行期間，應用程式會在執行分支的資料夾中合併變更並執行測試。</p>
   const up = st?.state === 'running' && st.url
   return (
     <div className="kt-site">
       <div className="kt-site-bar">
         {up ? (
           <>
-            <span className="kt-pill tone-ok">● Running</span>
+            <span className="kt-pill tone-ok">● 執行中</span>
             <a className="kt-mono" href={st.url!} target="_blank" rel="noreferrer">
               {st.url} ↗
             </a>
             <span className="kt-dim">{st.entry}</span>
             <span className="kt-grow" />
             <button type="button" className="kt-btn is-small" onClick={() => setReload((n) => n + 1)}>
-              Refresh
+              重新整理
             </button>
             <button type="button" className="kt-btn is-small is-danger" onClick={() => act(paths.siteStop(run.id))} disabled={busy}>
-              Stop
+              停止
             </button>
           </>
         ) : (
           <>
             <button type="button" className="kt-btn is-primary" onClick={() => act(paths.site(run.id))} disabled={busy}>
-              {busy ? 'Starting…' : 'Start site'}
+              {busy ? '正在啟動…' : '啟動網站'}
             </button>
-            <span className="kt-dim">Runs the service the team wrote (the `npm start` entry) on a free local port and stops itself after half an hour.</span>
+            <span className="kt-dim">會在可用的本機連接埠啟動團隊建置的服務（指令為 `npm start`），半小時後自動停止。</span>
           </>
         )}
       </div>
@@ -454,10 +454,10 @@ function SiteTab({ api, run }: { api: AppApi; run: RunDetail }) {
           {st.error}
         </p>
       )}
-      {up && <iframe key={reload} src={st.url!} title="The site the team built" className="kt-site-frame" />}
+      {up && <iframe key={reload} src={st.url!} title="團隊建置的網站" className="kt-site-frame" />}
       {st && st.log.length > 0 && (
         <details className="kt-site-log" open={st.state === 'failed'}>
-          <summary>Service output ({st.log.length} line{st.log.length === 1 ? '' : 's'})</summary>
+          <summary>服務輸出（{st.log.length} 行）</summary>
           <pre className="kt-mono">{st.log.join('\n')}</pre>
         </details>
       )}

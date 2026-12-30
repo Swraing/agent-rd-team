@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "name": "Larkspur Outfitters R&D team · Black Friday sale",
+  "name": "Larkspur Outfitters 研發團隊 · 黑色星期五特賣",
   "orchestrator": "kirocrew-team",
   "scope": "mvp",
   "delivery_defaults": {
@@ -10,10 +10,10 @@
   },
   "official_stages": 23,
   "extra_stages": [
-    "4.1 Deploy pipeline",
-    "4.3 Deploy execution"
+    "4.1 部署管線",
+    "4.3 執行部署"
   ],
-  "extra_note": "The official mvp has no operations phase; this team adds deployment",
+  "extra_note": "正式的 mvp 流程沒有維運階段，本團隊另加部署",
   "priority": 35,
   "keywords": [
     "black friday",
@@ -107,14 +107,14 @@
   "roles": [
     {
       "key": "product",
-      "title": "Product manager",
+      "title": "產品經理",
       "icon": "product",
       "member": "aidlc-product-agent",
       "aidlc_agent": "aidlc-product-agent",
       "phase": "inception",
-      "stage": "1.1 Intent capture · 2.3 Requirements analysis",
-      "mission": "Write the requirement as acceptance criteria, pull data from the knowledge base, and hand it to a person to approve",
-      "assignment": "Look up standards, fetch data, write acceptance criteria",
+      "stage": "1.1 蒐集意圖 · 2.3 需求分析",
+      "mission": "將需求寫成驗收條件，從知識庫擷取資料，交給當事人核准",
+      "assignment": "查標準、取得資料、撰寫驗收條件",
       "depends_on": [],
       "writable": [
         "docs/aidlc/2-inception/requirements.md",
@@ -129,20 +129,20 @@
       "plan": "docs/aidlc/2-inception/plan.json",
       "delivery": "docs/aidlc/2-inception/delivery.json",
       "gate": "human",
-      "gate_label": "Requirements",
-      "gate_preset": "Approved. One more rule: limit 2 units per person per item; over the limit the cart shows \"Limit 2 per item\".",
-      "brief": "First look up, in the knowledge base, the standards and data listed above: the Pricing and Promotion Compliance Standard, the Margin and Pricing Rules, the Price-Adjustment Guarantee Rules, \"Official store products and orders\" and \"Black Friday to Cyber Monday campaign plan\". The products and orders document gives the paths of the JSON data files: copy `mall-products.json` and `mall-orders.json` as they are into `server/data/products.json` and `server/data/orders.json` (use `cp`; do not change the contents; backend developer #1 copies the campaign plan, you do not). Then write `docs/aidlc/2-inception/requirements.md`: for whom and why (Operations configures the Black Friday sale in a back office, reads the pre-launch check and launches it in one click; shoppers see the prices on the campaign page and order); what to build and what not to build; 8 to 10 acceptance criteria AC-n in three groups, \"Campaign page\", \"Operations back office\" and \"Price engine\", each saying which rule it comes from (PRC-n, MGN-n, PP-n). The shape of the API and the pages is already set in the README, \"Company template conventions\"; do not repeat it. One page at most, no code. Last write the work-split proposal `docs/aidlc/2-inception/plan.json`: the task for each member in this run, one sentence each, at most 40 characters, specific, written once (for example \"Price engine: reference price, margin\"), keyed by the member's code: `backend1` backend developer #1, `frontend1` frontend developer #1, `frontend2` frontend developer #2, `motion` motion designer, `tester` test engineer, `compliance` compliance review, `deploy` deploy engineer; split by the folders in the README and add no new member. The motion designer (`motion`) is optional: if the requirement has something that has to move (the countdown, product cards appearing, add to cart, the launch celebration), give it a task; if it is not needed, leave its line out and add `\"skip\": {\"motion\": \"one-sentence reason\"}` to the same file. Every other member takes part and cannot go into skip. When the task says a member does not take part this time (not on Crew), give it no task and write no skip for it. Finally write the delivery tag `docs/aidlc/2-inception/delivery.json`: one JSON object with the keys name (the delivery's name, at most 16 characters), kind (new app, new feature or fix), size (small, medium or large), line (E-commerce, Mobile apps, CRM, Supply chain or Internal systems) and why (one sentence), which counts into the company's delivery statistics. When you are done the run stops for a person to approve (the person looks at the requirements, the split and the delivery tag), and the person may add rules: the person's words win."
+      "gate_label": "需求",
+      "gate_preset": "Approved. 再加一條規則：每人每項商品限購 2 件，超過時購物車顯示「Limit 2 per item」。",
+      "brief": "先查知識庫中列在上方的標準及資料：定價與促銷合規標準、毛利與定價規則、價差保障規則、「官方商店商品與訂單」（Official store products and orders）及「黑色星期五至網路星期一活動計畫」（Black Friday to Cyber Monday campaign plan）。商品與訂單文件提供 JSON 路徑，使用 `cp` 將 `mall-products.json` 和 `mall-orders.json` 原樣複製到 `server/data/products.json` 和 `server/data/orders.json`，勿改內容。活動方案由後端開發 #1 複製。撰寫 `docs/aidlc/2-inception/requirements.md`，說明對象和目的（營運從後台設定黑色星期五特賣、讀取上線前檢查及一鍵上線，顧客在活動頁看價格並下單）、本次實作和不實作的項目，以及 8 到 10 項驗收條件 AC-n，分為「活動頁」、「營運後台」及「價格引擎」，並分別註明規則來源（PRC-n、MGN-n、PP-n）。README 的「Company template conventions」已定義 API 和頁面結構，無須重複。最多一頁，不寫程式碼。再寫分工提案 `docs/aidlc/2-inception/plan.json`，以成員代碼為鍵，每人只寫一項具體工作，每項一句、最多 40 字元，例如「價格引擎：參考價、毛利」。成員有 `backend1` 後端開發 #1、`frontend1` 前端開發 #1、`frontend2` 前端開發 #2、`motion` 動態設計、`tester` 測試工程、`compliance` 合規審查、`deploy` 部署工程，依 README 的資料夾分工，勿新增成員。`motion` 選用。若需動畫（倒數、商品卡進場、加入購物車、上線慶祝動畫），就分派工作。若不需要，略去分工項目，在同一檔案加上 `\"skip\": {\"motion\": \"one-sentence reason\"}`，理由用一句繁體中文。其餘成員都參與，不可放進 skip。任務告知某人不參與（not on Crew）時，不分派工作，也不加進 skip。最後寫供公司統計的交付標籤 `docs/aidlc/2-inception/delivery.json`。格式為一個 JSON 物件，鍵為 name（交付名稱，最多 16 字元）、kind（new app、new feature 或 fix）、size（small、medium 或 large）、line（E-commerce、Mobile apps、CRM、Supply chain 或 Internal systems）及 why（一句理由）。完成後暫停等待人工核准。當事人會檢視需求、分工與交付標籤，可新增規則。以當事人決定為準。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "backend1",
-      "title": "Backend developer #1",
+      "title": "後端開發 #1",
       "icon": "backend",
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "3.5 Code generation",
-      "mission": "Price engine and all APIs",
-      "assignment": "Price engine: strikethrough price, margin floor, price protection, go-live",
+      "stage": "3.5 程式碼產生",
+      "mission": "價格引擎及所有 API",
+      "assignment": "價格引擎：刪除線價格、毛利底線、價差保障、上線",
       "depends_on": [
         "product"
       ],
@@ -155,18 +155,18 @@
         "server/lib/pricing.js",
         "server/routes/index.js"
       ],
-      "brief": "First copy `mall-campaign.json`, which the knowledge base document \"Black Friday to Cyber Monday campaign plan\" names, as it is into `server/config/campaign.json` (use `cp`). Then implement `finalPrice`, `linePrice`, `check` and `quote` in `server/lib/pricing.js` as the README, \"Price engine\", says, and all the endpoints in `server/routes/` as \"API conventions\" says. The rules are in the knowledge base: Pricing and Promotion Compliance Standard PRC-1, PRC-4, PRC-5; Margin and Pricing Rules MGN-1 to MGN-3; Price-Adjustment Guarantee Rules PP-1, PP-2. The reference price is the lowest price paid in the 7 days before the sale (not the one Operations typed); the final price is rounded to the dollar; the lowest price of an item in spend and save is 90% of the final price; payouts count only completed orders with the guarantee in the 14 days before the sale; payouts over $20,000 need CFO approval; a sale that fails the check cannot launch; nothing can be ordered at the sale price before the sale is live. A rule the person adds at a gate (the task will say it, for example a purchase limit) goes into `quote` and the cart endpoint. Always take the time from `ctx.now()`. When you are done run `npm run check-campaign` to see the check: for Operations' plan as it stands it will say the sale cannot launch, and that is right. The plan (the discounts) is Operations' decision: do not change `campaign.json` to make it launchable; whether to change it is for the person at the launch gate. Then run `node tests/enterprise/_run.cjs prc- mgn- pp- api- data-`: everything must be green except data-copy (that one is the product manager's)."
+      "brief": "先依知識庫「黑色星期五至網路星期一活動計畫」（Black Friday to Cyber Monday campaign plan）所列路徑，用 `cp` 將 `mall-campaign.json` 原樣複製到 `server/config/campaign.json`。依 README 的「Price engine」在 `server/lib/pricing.js` 實作 `finalPrice`、`linePrice`、`check` 和 `quote`，再依「API conventions」實作 `server/routes/` 的所有端點。規則見知識庫的定價與促銷合規標準 PRC-1、PRC-4、PRC-5，毛利與定價規則 MGN-1 至 MGN-3，價差保障規則 PP-1、PP-2。參考價取活動前 7 天實付的最低價，不採營運人員輸入的價格。成交價四捨五入到整元，滿額折抵後的單項商品最低價是成交價的 90%。補償只計活動前 14 天內已完成且適用保障的訂單。補償超過 $20,000 需財務長核准。檢查不通過的活動不能上線。上線前不能用活動價下單。把當事人在關卡增加的規則（例如限購，會寫在任務中）放進 `quote` 及購物車端點。時間一律取自 `ctx.now()`。完成後執行 `npm run check-campaign`。依目前營運方案，應顯示不可上線。折扣由營運決定，勿更動 `campaign.json` 使檢查通過，是否修改由當事人在上線關卡決定。再執行 `node tests/enterprise/_run.cjs prc- mgn- pp- api- data-`，除了產品經理負責的 data-copy，其餘都須通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "frontend1",
-      "title": "Frontend developer #1",
+      "title": "前端開發 #1",
       "icon": "frontend",
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "3.5 Code generation",
-      "mission": "Double 11 campaign page",
-      "assignment": "Campaign page: final price, strikethrough price note, spend-and-save discounts, countdown",
+      "stage": "3.5 程式碼產生",
+      "mission": "雙 11 活動頁",
+      "assignment": "活動頁：成交價、刪除線價格註解、滿額折抵、倒數",
       "depends_on": [
         "product"
       ],
@@ -177,18 +177,18 @@
       "outputs": [
         "web/pages/campaign.js"
       ],
-      "brief": "Implement `web/pages/campaign.js` (`render` and `mount`) and `web/styles/campaign.css` as the README, \"Page conventions\", says. This is the Black Friday page shoppers see, and it should look like a big sale: the sale name at the top, the spend-and-save rule (PRC-3: say in full how much is taken off for each how many dollars, whether it stacks with discounts and whether it stacks with coupons; no \"lowest prices anywhere\" claims) and a countdown (`data-countdown`, `data-end`, ticking every second from the server time of `/api/time`, digits changed with `ctx.motion.flip`); items grouped by category (Tents, Sleeping Bags, Packs, Footwear, Camp Kitchen, Apparel, Electronics); each card has the name, the final price in large type (`data-final`), a discount badge, the struck-through reference price (`data-line`) with the small note \"Lowest price in the 7 days before the sale\" next to it (PRC-2), and an add-to-cart button (`data-action=\"add\"`); when the sale is not live yet show no add button and say it is not live yet (PRC-4); a cart (`data-cart`) at the side or the bottom with subtotal, spend and save, and total, and when the API returns an error (a purchase limit, say) show its message. Cards appearing call `ctx.motion.reveal`; adding to the cart calls `ctx.motion.bump`. The large final price must fit its card: use `clamp()` for the size, and the digits must not wrap or overflow. Use the site-wide components of base.css, start your own class names with `campaign-`, and use only the tokens variables for colour (no #fff, no rgba(…)). The motion designer is writing `web/motion/` at the same time; you only call its interface. When you are done run `node tests/enterprise/_run.cjs fe-campaign fe-site`: both must be green."
+      "brief": "依 README 的「Page conventions」實作 `web/pages/campaign.js`（`render` 和 `mount`）和 `web/styles/campaign.css`。讓顧客看出這是黑色星期五大型特賣。頂部顯示活動名稱、滿額折抵規則（PRC-3，完整說明每滿多少折多少，能否與折扣或優惠券併用。既有測試會搜尋 `$<off> off every $<every>`、`discount` 和 `coupon`，須保留這些英文。勿宣稱「全站最低」等絕對最低價格）和倒數（`data-countdown`、`data-end`，從 `/api/time` 取伺服器時間，每秒更新，用 `ctx.motion.flip` 切換數字）。商品依類別分組（Tents、Sleeping Bags、Packs、Footwear、Camp Kitchen、Apparel、Electronics）。每張卡片有名稱、大字成交價（`data-final`）、折扣標籤、附小字「Lowest price in the 7 days before the sale」的刪除線參考價（`data-line`、PRC-2）及加入購物車按鈕（`data-action=\"add\"`）。未上線時不顯示按鈕，並標示「not live yet」（PRC-4）。購物車（`data-cart`）放在側邊或底部，顯示小計、滿額折抵和總計。顯示 API 回傳的錯誤（例如限購）。卡片進場呼叫 `ctx.motion.reveal`，加入購物車時呼叫 `ctx.motion.bump`。大字成交價須容納在卡片內，用 `clamp()` 設定大小，數字不可換行或溢出。使用 base.css 的全站元件，自訂 class 以 `campaign-` 開頭，色彩只用 tokens 變數（勿用 #fff 或 rgba(…)）。動態設計會同時撰寫 `web/motion/`，你只呼叫介面。完成後執行 `node tests/enterprise/_run.cjs fe-campaign fe-site`，確認兩者都通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "frontend2",
-      "title": "Frontend developer #2",
+      "title": "前端開發 #2",
       "icon": "frontend",
       "member": "aidlc-developer-agent",
       "aidlc_agent": "aidlc-developer-agent",
       "phase": "construction",
-      "stage": "3.5 Code generation",
-      "mission": "Operations back office",
-      "assignment": "Back office: change discounts, pre-release check, one-click release",
+      "stage": "3.5 程式碼產生",
+      "mission": "營運後台",
+      "assignment": "後台：調整折扣、上線前檢查、一鍵上線",
       "depends_on": [
         "product"
       ],
@@ -199,19 +199,19 @@
       "outputs": [
         "web/pages/admin.js"
       ],
-      "brief": "Implement `web/pages/admin.js` (`render` and `mount`) and `web/styles/admin.css` as the README, \"Page conventions\", says: the back office where Operations configures the Black Friday sale, which must show at a glance whether the sale can launch and why. On the left a table with one row per item (`data-sku`, `data-ok`): name, regular price, the discount input (`data-pct`), the spend-and-save switch (`data-fr`), final price, reference price (marked when it differs from what Operations typed), lowest price, margin floor, and whether it meets the floor; a change calls `PUT /api/campaign/items/:sku` and the page is redrawn with the check that comes back. On the right the \"Pre-launch check\" panel, fixed in the viewport with `position: sticky` (always visible as the table scrolls), from top to bottom: the verdict (can launch / cannot launch), the reasons it cannot launch (`data-blockers`), the launch button (`data-action=\"launch\"`, `disabled` when it cannot launch), then the price-adjustment payouts (orders and amount, `data-pp`, with the items that pay out the most) and the expected margin rate (regular → sale). When Operations changes a number they must see at a glance what changed: `mount` remembers the check from before the change and passes it to `render` as the optional `state.prev` (without `prev` it renders as usual); next to the payouts and the margin rate write the change from just now (for example \"+$1,620 since just now\"; more in the warning colour, less in the pass colour), highlight the changed row and the changed numbers for a few seconds, and change the digits with `ctx.motion.flip`; a successful launch calls `ctx.motion.celebrate(ctx.fx)` and shows that the sale is live. Three states: loading, saving, error. On a 1440-wide screen the table must show every column without scrolling sideways: put explanations such as \"Lowest price in the 7 days before the sale (calculated by the system)\" in the table header and not in every row; item names may wrap; only on narrower screens scroll sideways inside the panel, and do not cut off columns. Show the sale times in Eastern Time as \"2026-11-27 00:00\" and not as ISO text. Use `.glass`, `.panel`, `.table`, `.btn--primary`, `.chip` and `.state` from base.css, start your own class names with `admin-`, and use only the tokens variables for colour. When you are done run `node tests/enterprise/_run.cjs fe-admin`: it must be green."
+      "brief": "依 README 的「Page conventions」實作 `web/pages/admin.js`（`render` 和 `mount`）和 `web/styles/admin.css`。營運透過後台設定黑色星期五特賣，一眼可看出能否上線及原因。左側用表格逐列顯示商品（`data-sku`、`data-ok`）：名稱、原價、折扣欄位（`data-pct`）、滿額折抵開關（`data-fr`）、成交價、參考價（與營運輸入不同時標記）、最低價、毛利底線及是否達標。有變更時呼叫 `PUT /api/campaign/items/:sku`，再依回傳的檢查結果重畫頁面。右側放「上線前檢查」面板，以 `position: sticky` 固定在可視範圍，表格捲動時依然可見。從上到下依序呈現能否上線、阻擋原因（`data-blockers`）、上線按鈕（`data-action=\"launch\"`，無法上線時設為 `disabled`）、價差保障補償（訂單數、金額、`data-pp`、補償最多的商品）及預期毛利率（平時 → 特賣）。改數字後應一眼看出差異。`mount` 記住變更前的結果，以選用的 `state.prev` 傳給 `render`（無 `prev` 時照常顯示）。補償及毛利率旁顯示與剛才之差（例如「較剛才 +$1,620」，變多用警示色，變少用通過色）。將變動列和數字標亮幾秒，用 `ctx.motion.flip` 切換數字。成功上線時呼叫 `ctx.motion.celebrate(ctx.fx)` 並顯示已上線。處理載入、儲存、錯誤三種狀態。畫面寬 1440 時，所有欄位須能同時顯示，不能橫向捲動。「活動前 7 天最低價（由系統計算）」等說明放在表頭，勿逐列重複。商品名稱可換行。較窄畫面才可在面板內橫向捲動，欄位不能被裁切。以東部時間和「2026-11-27 00:00」格式顯示活動時間，勿直接顯示 ISO 文字。使用 base.css 的 `.glass`、`.panel`、`.table`、`.btn--primary`、`.chip` 和 `.state`，自訂 class 以 `admin-` 開頭，色彩只用 tokens 變數。完成後執行 `node tests/enterprise/_run.cjs fe-admin`，確認通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "motion",
-      "title": "Motion designer",
+      "title": "動態設計",
       "icon": "motion",
       "member": "larkspur-motion-agent",
       "aidlc_agent": "larkspur-motion-agent",
       "optional": true,
       "phase": "construction",
-      "stage": "3.5 Code generation · Brand motion",
-      "mission": "Motion for the countdown, card entrance, add-to-cart and the release celebration",
-      "assignment": "Countdown, card entrance, add-to-cart and release celebration",
+      "stage": "3.5 程式碼產生 · 品牌動畫",
+      "mission": "倒數、卡片進場、加入購物車及上線慶祝動畫",
+      "assignment": "倒數、卡片進場、加入購物車及上線慶祝動畫",
       "depends_on": [
         "product"
       ],
@@ -221,18 +221,18 @@
       "outputs": [
         "web/motion/motion.js"
       ],
-      "brief": "Implement `prefersReduced`, `flip`, `reveal`, `bump` and `celebrate` in `web/motion/motion.js` as the README, \"Motion interface\", says, with the styles in `web/motion/motion.css`. First look up the Brand Standard BR-3 and the Frontend Engineering Standard UX-1 in the knowledge base. `flip`: when a countdown digit changes it flips up and down; `reveal`: item cards float in one after another (add `is-in`; define in CSS how they look before and after); `bump`: the cart badge pops; `celebrate`: when the sale goes live, a burst of light points and confetti on the full-screen canvas for about 3 seconds, with colours read from the brand variables such as `getComputedStyle(document.documentElement).getPropertyValue('--brand-peach')` and never hard-coded, clearing the canvas at the end. Keyframes animate only `transform` and `opacity`; with `prefers-reduced-motion: reduce` nothing flips and no confetti is thrown, the result just shows. Use no animation library. When you are done run `node tests/enterprise/_run.cjs ux-motion`: it must be green."
+      "brief": "依 README 的「Motion interface」在 `web/motion/motion.js` 實作 `prefersReduced`、`flip`、`reveal`、`bump` 和 `celebrate`，樣式放在 `web/motion/motion.css`。先查知識庫的品牌標準 BR-3 和前端工程標準 UX-1。`flip`：倒數數字改變時上下翻轉。`reveal`：商品卡依序浮現（加 `is-in`，用 CSS 定義前後樣式）。`bump`：購物車徽章跳動。`celebrate`：活動上線時在全螢幕 Canvas 播放約 3 秒的光點和彩紙，結束時清空。色彩一律從品牌變數讀取，例如 `getComputedStyle(document.documentElement).getPropertyValue('--brand-peach')`，勿寫死。關鍵影格只用 `transform` 和 `opacity`。`prefers-reduced-motion: reduce` 時直接顯示結果，不翻轉、不拋彩紙。勿用動畫函式庫。完成後執行 `node tests/enterprise/_run.cjs ux-motion`，確認通過。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "tester",
-      "title": "Test engineer",
+      "title": "測試工程",
       "icon": "tester",
       "member": "aidlc-quality-agent",
       "aidlc_agent": "aidlc-quality-agent",
       "phase": "construction",
-      "stage": "3.6 Build & test",
-      "mission": "Write tests from the acceptance criteria",
-      "assignment": "Write tests for pricing and the campaign page from the acceptance criteria",
+      "stage": "3.6 建置與測試",
+      "mission": "依驗收條件撰寫測試",
+      "assignment": "依驗收條件測試定價和活動頁",
       "depends_on": [
         "product"
       ],
@@ -243,18 +243,18 @@
       "outputs": [
         "tests/"
       ],
-      "brief": "Write tests from the acceptance criteria in `docs/aidlc/2-inception/requirements.md` and the conventions in the README: for the API and the price engine write `tests/api-promo.test.js`, for the campaign page `tests/web-campaign.test.js` (ES modules, `node:test`; the page is imported directly from `web/pages/campaign.js` and `render(state)` is called; for the API use `startServer` from `tests/enterprise/_lib.js`). The back office is already covered by the company checks: do not write for it. Pick the most important ACs, one test for each, with the test name starting with the AC number, at most 14 across the two files, and a rule the person added at a gate must have a test. Launching and changing a discount change state, so every API case starts its own `startServer()` instance, puts it into a `try` straight away and calls `close()` in `finally` (in helper functions too: close it when an assertion fails); do not repeat what the company checks already cover (PRC, MGN, PP, FE, BR). The implementation is not written yet, so the tests are red now, and that is right: do not write an implementation, create temporary files or restore other folders (something like `git checkout -- web`) to try your tests out; on your branch the implementation is empty and red is correct; touch only the files you may change. When you are done run `node tests/enterprise/_run.cjs api- web-` to make sure your files run (red is fine, not running is not), then commit."
+      "brief": "依 `docs/aidlc/2-inception/requirements.md` 的驗收條件和 README 的慣例撰寫測試。API 和價格引擎寫在 `tests/api-promo.test.js`，活動頁寫在 `tests/web-campaign.test.js`（採 ES 模組和 `node:test`，直接從 `web/pages/campaign.js` 匯入頁面，呼叫 `render(state)`。API 用 `tests/enterprise/_lib.js` 的 `startServer`）。後台已由公司檢查涵蓋。挑最重要的驗收條件，各一項測試，名稱以 AC 編號開頭，兩檔合計最多 14 項。人工在關卡補充的規則也須有測試。上線和改折扣會改變狀態，每個 API 案例各起一個 `startServer()`，隨即放進 `try`，在 `finally` 呼叫 `close()`（輔助函式也一樣，斷言失敗仍要關閉）。勿重寫公司已有的檢查（PRC、MGN、PP、FE、BR）。功能尚未實作，測試失敗是預期結果。勿為跑測試而加實作、建暫存檔或還原其他資料夾（如 `git checkout -- web`），只改可寫檔案。完成後執行 `node tests/enterprise/_run.cjs api- web-` 確認測試可執行（可失敗，但須跑得起來），再提交。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "compliance",
-      "title": "Compliance review",
+      "title": "合規審查",
       "icon": "compliance",
       "member": "aidlc-compliance-agent",
       "aidlc_agent": "aidlc-compliance-agent",
       "phase": "construction",
-      "stage": "3.6 Build & test · Independent review",
-      "mission": "Read-only: independently review all changes and give the pre-release check verdict",
-      "assignment": "Read the git diff and the pre-release check against price compliance, margin and price protection",
+      "stage": "3.6 建置與測試 · 獨立審查",
+      "mission": "唯讀且獨立審查所有變更，判讀上線前檢查結果",
+      "assignment": "依價格合規、毛利及價差保障審閱 git diff 和上線前檢查",
       "depends_on": [
         "backend1",
         "frontend1",
@@ -265,25 +265,25 @@
       "writable": [],
       "outputs": [],
       "gate": "human",
-      "gate_label": "Release",
-      "gate_preset": "Approve release. Reserve $15,000 for price-adjustment payouts; Finance reviews after the sale ends.",
+      "gate_label": "發佈",
+      "gate_preset": "Approve release. 保留 $15,000 用於價差保障補償，活動結束後由財務審核。",
       "gate_revise_risk": {
-        "what": "Price-adjustment payouts exceed the $20,000 approval line",
+        "what": "價差保障補償超過 $20,000 的核准門檻",
         "amount": 9100
       },
-      "gate_revise_preset": "Sent back per the pre-release check.\nSend back: Backend developer #1. Price-adjustment payouts above $20,000 need CFO approval, which this campaign will not request: change the Ridgeline 4-Person Tent from 20% off to 10% off and the Glacier Down Jacket from 30% off to 20% off (in server/config/campaign.json set pct to 90 and 80 for these two).",
-      "brief": "You are not the session of the members who write code and have not seen their conversations; you see only the actual changes. First look up, in the knowledge base, the Pricing and Promotion Compliance Standard, the Margin and Pricing Rules and the Price-Adjustment Guarantee Rules, then read the `git diff` (the command is below) and check it against PRC-1 to PRC-5, MGN-1 to MGN-3 and PP-1 to PP-3 one by one. Then run `npm run check-campaign` and put its verdict in the first paragraph of your report, \"Pre-launch check\": can it launch, how many price-adjustment payout orders and how much, the expected margin rate, and the reasons it cannot launch. Note that a check that says the sale cannot launch is not a code problem: the discount plan is Operations' decision, and whether and how to change it is for the owner at the launch gate; you just make that clear. Ask for changes only for real code problems: a reference price that is not the lowest price in the 7 days, a final price, spend-and-save or payout that is worked out wrong, a page that does not say what the reference price and the spend-and-save rule are, a sale that can be ordered at the sale price before it is live, a claim such as \"lowest prices anywhere\". Style is not a problem. The first line of your reply is `DONE: ready to deliver` or `DONE: changes needed: <one sentence>`. Below it list the verdict for each rule (one line for those that are fine); give each problem that needs changing its own number F-1, F-2 and so on, each with: which rule is broken, the file and line, the evidence (the code as written), how to change it. When you let it through also list 2 or 3 \"risks that do not block\", each with the risk, what you suggest, and its owner (a member's name, for example \"Owner: Backend developer #1\"). Pricing compliance and Finance will read your report at the gate and decide to approve the release or send it back."
+      "gate_revise_preset": "Sent back on the pre-release check.\nSend back: backend1\n價差保障補償超過 $20,000 須財務長核准，本次活動不會申請。Ridgeline 4-Person Tent 的折扣從 20% 降到 10%，Glacier Down Jacket 從 30% 降到 20%（在 server/config/campaign.json 將兩項的 pct 分別設為 90 和 80）。",
+      "brief": "你不在寫程式碼的成員工作階段裡，看不到對話，只看實際變更。先查知識庫的定價與促銷合規標準、毛利與定價規則和價差保障規則，再讀取 `git diff`（指令在下方），逐一對照 PRC-1 至 PRC-5、MGN-1 至 MGN-3 及 PP-1 至 PP-3。執行 `npm run check-campaign`，在報告首段「上線前檢查」列出能否上線、補償訂單數及金額、預期毛利率和阻擋原因。檢查顯示不能上線時，折扣方案仍由營運負責。是否需調整及做法由擁有者在上線關卡決定。請把這點寫清楚。只針對實際程式問題要求變更，如參考價沒有取活動前 7 天的最低價、成交價、滿額折抵或補償算錯、頁面未解釋參考價和滿額折抵、上線前能用活動價下單、宣稱「價格最低」。樣式不列為缺失。回覆第一行寫 `DONE: ready to deliver` 或 `DONE: changes needed: <one sentence>`，後者的理由用繁體中文。再逐項列規則判定，通過者寫一行。將需修改的問題分開編號 F-1、F-2、……，各附違反的規則、檔案和行號、證據（程式碼原文）及修法。若放行，列 2 到 3 則非阻擋風險，各附風險、建議和負責成員（如 `Owner: backend1`）。價格合規和財務會在關卡讀取報告，決定核准發佈或退回。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     },
     {
       "key": "deploy",
-      "title": "Deploy engineer",
+      "title": "部署工程",
       "icon": "deploy",
       "member": "aidlc-pipeline-deploy-agent",
       "aidlc_agent": "aidlc-pipeline-deploy-agent",
       "phase": "operation",
-      "stage": "4.1 Deploy pipeline · 4.3 Deploy execution",
-      "mission": "Deploy to this machine",
-      "assignment": "Deploy to 127.0.0.1:8090",
+      "stage": "4.1 部署管線 · 4.3 執行部署",
+      "mission": "部署到本機",
+      "assignment": "部署到 127.0.0.1:8090",
       "depends_on": [
         "compliance"
       ],
@@ -300,7 +300,7 @@
         "health": "/api/campaign",
         "ttl_min": 240
       },
-      "brief": "Write the deployment configuration `deploy/local.json`: `{ \"port\": 8090, \"health\": \"/api/campaign\" }` (the port and the health-check path), then a one-page deployment record `docs/aidlc/4-operation/deploy.md`: how to start it, the health check, the verdict of the pre-launch check (run `npm run check-campaign` and paste it in as it is), and the rollback (stop the process, go back to the previous commit). Do one smoke test on a free port: `PORT=18090 node server/server.js &`, `curl -s 127.0.0.1:18090/api/campaign` returns 200, then stop it. Do not take port 8090: after you commit, the pipeline (the orchestrator) deploys to 127.0.0.1:8090 with your configuration, and the deployment counts as successful only when the health check returns 200; if it does not, the reason is sent back to you. Whether the sale goes live is not yours to decide: the head of Operations clicks \"Launch\" in the back office."
+      "brief": "撰寫部署設定 `deploy/local.json`：`{ \"port\": 8090, \"health\": \"/api/campaign\" }`（連接埠和健康檢查路徑）。再撰寫一頁部署紀錄 `docs/aidlc/4-operation/deploy.md`，說明啟動方式、健康檢查、上線前檢查判定（執行 `npm run check-campaign`，原樣貼入結果）和回復（停止程序、退回上一個提交）。在未占用的連接埠做一次冒煙測試，執行 `PORT=18090 node server/server.js &`，以 `curl -s 127.0.0.1:18090/api/campaign` 確認回傳 200，然後停止。勿占用 8090。提交後，部署管線（協調器）依設定部署至 127.0.0.1:8090，健康檢查回傳 200 才算成功，失敗時會把原因退回給你。是否上線由營運主管決定，並在後台按下「Launch」。 請用繁體中文（臺灣用語）回覆並撰寫文件。"
     }
   ]
 }

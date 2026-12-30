@@ -39,9 +39,9 @@ async def read_body(request: Any) -> dict[str, Any]:
     try:
         data = await request.json()
     except (ValueError, UnicodeDecodeError):
-        raise AppError("The request body is not valid JSON", "invalid_json")
+        raise AppError("請求內容的 JSON 格式有誤", "invalid_json")
     if not isinstance(data, dict):
-        raise AppError("The request body must be a JSON object", "invalid_json")
+        raise AppError("請求內容必須是 JSON 物件", "invalid_json")
     return data
 
 
@@ -61,15 +61,15 @@ class Kit:
     def deny(self, request: Any) -> Any | None:
         """Only the dashboard owner's own requests get through: these routes start agents and spend credits."""
         if request.get("user") is None:
-            return self.err(401, "unauthenticated", "Sign in to the KiroCrew dashboard first")
+            return self.err(401, "unauthenticated", "請先登入 Kiro Crew 控制台")
         if request.get("app"):
-            return self.err(403, "app_token_forbidden", "These endpoints only accept requests from the dashboard owner")
+            return self.err(403, "app_token_forbidden", "這些端點只接受控制台擁有者的請求")
         try:
             owner = bool(self.is_owner(request))
         except Exception:  # noqa: BLE001
             owner = False
         if not owner:
-            return self.err(403, "owner_only", "These endpoints only accept requests from the dashboard owner")
+            return self.err(403, "owner_only", "這些端點只接受控制台擁有者的請求")
         return None
 
     def guarded(self, fn: Callable[[Any], Awaitable[Any]]) -> Callable[[Any, Any], Awaitable[Any]]:
